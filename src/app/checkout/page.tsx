@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/ui/PageHeader";
 import CheckoutView from "@/components/cart/CheckoutView";
+import { T } from "@/components/providers/LangProvider";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -12,16 +13,8 @@ export const metadata: Metadata = {
 export default function CheckoutPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Almost there"
-        title="Checkout"
-        subtitle="Choose delivery or pickup, add your details, and place your order."
-      />
-      <section className="bg-ink pb-28 sm:pb-32">
-        <div className="mx-auto max-w-content px-4 sm:px-6">
-          <CheckoutView />
-        </div>
-      </section>
+      <PageHeader title={<T k="checkout.title" />} subtitle={<T k="checkout.sub" />} />
+      <section className="px-4 pb-24 sm:px-8 xl:px-14"><CheckoutView /></section>
     </>
   );
 }

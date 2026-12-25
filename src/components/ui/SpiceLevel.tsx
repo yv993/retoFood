@@ -1,27 +1,17 @@
-import { Ember } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
+"use client";
 
-const LABELS = ["Not spicy", "Mild", "Medium", "Hot"] as const;
+import { useLang } from "@/components/providers/LangProvider";
+import { Flame } from "@/components/ui/icons";
 
-/** 0–3 ember dots showing spice level. */
-export default function SpiceLevel({
-  level,
-  showLabel = true,
-}: {
-  level: 0 | 1 | 2 | 3;
-  showLabel?: boolean;
-}) {
+/** One to three flames and the word for it. */
+export default function SpiceLevel({ level }: { level: 0 | 1 | 2 | 3 }) {
+  const { t } = useLang();
   return (
-    <span className="inline-flex items-center gap-1" aria-label={`Spice: ${LABELS[level]}`}>
-      {[1, 2, 3].map((i) => (
-        <Ember
-          key={i}
-          width={13}
-          height={13}
-          className={cn(i <= level ? "text-ember" : "text-line")}
-        />
+    <span className="inline-flex items-center gap-1">
+      {Array.from({ length: level }, (_, i) => (
+        <Flame key={i} width={17} height={17} aria-hidden className="text-pepper" />
       ))}
-      {showLabel && <span className="ml-1 text-xs text-muted">{LABELS[level]}</span>}
+      {t(`item.spice${level}`)}
     </span>
   );
 }

@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default function AccessibilityPage() {
   return (
     <>
-      <PageHeader eyebrow="Commitment" title="Accessibility" subtitle={`Last updated: ${LEGAL.updated}`} />
-      <section className="bg-ink pb-28 sm:pb-32">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+      <PageHeader title="Accessibility" subtitle={`Last updated: ${LEGAL.updated}`} />
+      <section className="px-4 pb-24 sm:px-8 xl:px-14">
+        <div className="max-w-3xl">
           <Prose>
             <p>
               We want everyone to be able to browse the menu and order with ease. We aim to meet{" "}
@@ -22,11 +22,11 @@ export default function AccessibilityPage() {
             </p>
             <h2>What we&rsquo;ve built in</h2>
             <ul>
-              <li>Keyboard-navigable menus, cart drawer and dialogs with visible gold focus rings and focus trapping.</li>
-              <li>Semantic landmarks, labelled form fields, alt text on images and ARIA on icon-only buttons.</li>
-              <li>Full <strong>prefers-reduced-motion</strong> support — all animations, the marquee, parallax and the custom cursor disable automatically.</li>
-              <li>Colour contrast checked against the dark-gold palette for legibility.</li>
-              <li>A skip-to-content link and responsive layouts down to small phones.</li>
+              <li>Everything works from the keyboard: menu, order panel, burger builder, forms and picture viewer. Focus is always visible.</li>
+              <li>Page areas, form fields and icon buttons are named for screen readers.</li>
+              <li>If your device asks for less motion, the scenes stand still and nothing slides.</li>
+              <li>Buttons are at least 44 pixels high on a phone, and pages work down to 320 pixels wide.</li>
+              <li>A skip link jumps straight to the content.</li>
             </ul>
             <h2>Found a barrier?</h2>
             <p>

@@ -7,14 +7,14 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { fireConfetti } from "@/lib/confetti";
 import { flyToCart } from "@/lib/flyToCart";
 import { requestGiftCard } from "@/lib/actions";
-import { Gift, Check } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
+import { useLang } from "@/components/providers/LangProvider";
 
 const AMOUNTS = [5000, 10000, 20000, 50000];
 const GIFT_IMG = "1568901346375-23c9450c58cd";
 
 export default function GiftCard() {
   const { toast } = useToast();
+  const { t } = useLang();
   const { addItem, openCart } = useCart();
   const [amount, setAmount] = useState(10000);
   const [pending, setPending] = useState(false);
@@ -37,84 +37,38 @@ export default function GiftCard() {
     toast(
       res.ok
         ? {
-            title: "Gift card added 🎁",
-            desc: `A ${dram(amount)} BurgerHouse gift card was added to your cart.`,
+            title: t("gift.added"),
+            desc: dram(amount),
           }
-        : { title: "Added to cart", desc: res.error, tone: "error" },
+        : { title: t("form.fail"), desc: res.error, tone: "error" },
     );
     setPending(false);
   }
 
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-2">
-      {/* Visual */}
-      <div
-        ref={visualRef}
-        className="relative mx-auto aspect-[1.6/1] w-full max-w-md overflow-hidden rounded-3xl border border-gold/30 p-7 shadow-2xl shadow-black/50"
-        style={{ background: "linear-gradient(135deg,#1c1a17,#0e0e0f 60%)" }}
-      >
-        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gold/15 blur-3xl" />
-        <div className="relative flex h-full flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="font-display text-2xl font-bold text-cream">
-              Burger<span className="text-gold">House</span>
-            </span>
-            <Gift width={26} height={26} className="text-gold" />
-          </div>
-          <div>
-            <p className="eyebrow text-muted">Gift Card</p>
-            <p className="mt-1 font-display text-5xl text-gold">{dram(amount)}</p>
-          </div>
-          <div className="flex items-center justify-between text-xs uppercase tracking-widest text-muted">
-            <span>Yerevan · Saryan St</span>
-            <span>No expiry</span>
+    <div className="grid items-center gap-10 lg:grid-cols-[1.35fr_1fr] xl:gap-20">
+      <div className="tile-wall relative grid min-h-[380px] place-items-center overflow-hidden rounded sm:min-h-[520px]">
+        <div className="rail-bar absolute inset-x-0 top-0" aria-hidden />
+        <div ref={visualRef} className="ticket w-[min(84%,440px)] -rotate-2 self-start">
+          <div className="ticket-torn px-7 pb-12 pt-12 sm:px-10">
+            <p lang="en" className="font-display text-3xl">BurgerHouse</p>
+            <p className="mt-14 font-ticket text-lg sm:mt-20">{t("gift.card")}</p>
+            <p className="font-ticket text-[2.6rem] font-bold leading-tight sm:text-6xl">{dram(amount)}</p>
+            <div className="mt-6 h-12 bg-[repeating-linear-gradient(90deg,var(--color-coal)_0_3px,transparent_3px_5px,var(--color-coal)_5px_6px,transparent_6px_11px)]" aria-hidden />
           </div>
         </div>
       </div>
 
-      {/* Picker */}
       <div>
-        <p className="eyebrow text-gold">Choose an amount</p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-3">
           {AMOUNTS.map((a) => (
-            <button
-              key={a}
-              onClick={() => setAmount(a)}
-              aria-pressed={amount === a}
-              className={cn(
-                "cursor-pointer rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors duration-200",
-                amount === a
-                  ? "border-gold bg-gold/15 text-gold"
-                  : "border-line text-sand hover:border-gold/50 hover:text-cream",
-              )}
-            >
+            <button key={a} type="button" onClick={() => setAmount(a)} aria-pressed={amount === a} className="pick min-h-20 font-ticket text-xl font-bold sm:text-2xl">
               {dram(a)}
             </button>
           ))}
         </div>
-
-        <ul className="mt-7 space-y-3 text-sm text-sand">
-          {[
-            "Redeemable in-store and on every delivery app",
-            "Delivered instantly by email with a personal note",
-            "Never expires — spend it whenever hunger strikes",
-          ].map((perk) => (
-            <li key={perk} className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold/15 text-gold">
-                <Check width={12} height={12} />
-              </span>
-              {perk}
-            </li>
-          ))}
-        </ul>
-
-        <button
-          onClick={buy}
-          disabled={pending}
-          aria-busy={pending}
-          className="btn-gold mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full px-7 py-4 text-sm font-bold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          <Gift width={18} height={18} /> {pending ? "Adding…" : <>Buy a gift card · {dram(amount)}</>}
+        <button type="button" onClick={buy} disabled={pending} aria-busy={pending} className="btn-primary mt-6 min-h-16 w-full cursor-pointer px-8 text-xl font-bold">
+          {pending ? t("co.placing") : t("cta.add")}
         </button>
       </div>
     </div>

@@ -16,10 +16,13 @@ export default function OrderOnline({
   variant = "gold",
   className,
   align = "right",
+  up = false,
 }: {
   label?: string;
   variant?: Variant;
   className?: string;
+  /** Open above the button on wide screens (near the page end). */
+  up?: boolean;
   align?: "right" | "left" | "center";
 }) {
   const [open, setOpen] = useState(false);
@@ -42,10 +45,10 @@ export default function OrderOnline({
 
   const triggerCls =
     variant === "gold"
-      ? "btn-gold gap-2 rounded-full px-5 py-2.5 text-sm font-bold"
+      ? "btn-primary gap-2 rounded px-5 py-2.5 text-base font-bold"
       : variant === "ghost"
-        ? "btn-ghost gap-2 rounded-full px-7 py-4 text-sm font-semibold"
-        : "flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2.5 text-sm font-bold text-gold";
+        ? "btn-line gap-2 rounded px-7 py-4 text-base font-semibold"
+        : "flex min-h-11 w-full items-center justify-center gap-1.5 rounded border border-coal/40 bg-cheese/25 px-3 py-2.5 text-base font-bold text-tile";
 
   return (
     <div ref={ref} className={cn("relative", className)}>
@@ -67,7 +70,7 @@ export default function OrderOnline({
       {/* Mobile bottom sheet */}
       {open && (
         <div
-          className="fixed inset-0 z-(--z-popover) bg-ink/60 backdrop-blur-sm sm:hidden"
+          className="fixed inset-0 z-(--z-popover) bg-coal/60 sm:hidden"
           onClick={() => setOpen(false)}
           aria-hidden
         />
@@ -79,21 +82,21 @@ export default function OrderOnline({
         aria-hidden={!open}
         className={cn(
           // Mobile: bottom sheet. Desktop: dropdown.
-          "fade-mount fixed inset-x-0 bottom-0 z-(--z-popover) rounded-t-3xl border border-line bg-char p-5 shadow-2xl shadow-black/50",
-          "sm:absolute sm:inset-auto sm:bottom-auto sm:top-full sm:mt-3 sm:w-80 sm:rounded-2xl",
+          "fade-mount fixed inset-x-0 bottom-0 z-(--z-popover) rounded-t-md border border-seam bg-card p-5 shadow-2xl shadow-black/50",
+          "sm:absolute sm:inset-auto sm:w-80 sm:rounded-md",
+          up ? "sm:bottom-full sm:mb-3" : "sm:top-full sm:mt-3",
           align === "right" && "sm:right-0",
           align === "left" && "sm:left-0",
           align === "center" && "sm:left-1/2 sm:-translate-x-1/2",
-          open ? "shown pointer-events-auto" : "pointer-events-none",
+          open ? "shown toast-in" : "hidden",
         )}
         style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
       >
         <div className="mb-4 flex items-center justify-between">
-          <p className="eyebrow text-gold">Order on your favourite app</p>
           <button
             onClick={() => setOpen(false)}
             aria-label="Close"
-            className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-line text-muted hover:text-cream sm:hidden"
+            className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-seam text-husk hover:text-coal sm:hidden"
           >
             <CloseIcon width={16} height={16} />
           </button>
@@ -105,34 +108,34 @@ export default function OrderOnline({
                 href={p.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-between rounded-xl border border-line bg-ink px-4 py-3 transition-colors duration-200 hover:border-[var(--brand)]"
+                className="group flex items-center justify-between rounded border border-seam bg-paper px-4 py-3 transition-colors duration-200 hover:border-[var(--brand)]"
                 style={{ ["--brand" as string]: p.color }}
               >
                 <span className="flex items-center gap-3">
                   <span
-                    className="grid h-9 w-9 place-items-center rounded-lg font-display text-sm font-bold text-ink"
+                    className="grid h-9 w-9 place-items-center rounded-lg font-display text-lg text-coal"
                     style={{ background: p.color }}
                     aria-hidden
                   >
                     {p.name[0]}
                   </span>
                   <span>
-                    <span className="block font-semibold text-cream group-hover:text-[var(--brand)]">
+                    <span className="block font-semibold text-coal group-hover:text-[var(--brand)]">
                       {p.name}
                     </span>
-                    <span className="text-xs text-muted">{p.eta}</span>
+                    <span className="text-sm text-husk">{p.eta}</span>
                   </span>
                 </span>
                 <ArrowRight
                   width={18}
                   height={18}
-                  className="text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[var(--brand)]"
+                  className="text-husk transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[var(--brand)]"
                 />
               </a>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-center text-xs text-muted">
+        <p className="mt-4 text-center text-sm text-husk">
           Opens the partner app in a new tab.
         </p>
       </div>

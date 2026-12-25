@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { T } from "@/components/providers/LangProvider";
 import PageHeader from "@/components/ui/PageHeader";
 import { MENU } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Allergens & Nutrition",
+  title: "Allergens",
   description:
     "Allergen and calorie information for every BurgerHouse dish. Always tell our team about allergies before ordering.",
   alternates: { canonical: "/allergens" },
@@ -13,52 +14,32 @@ export default function AllergensPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Eat informed"
-        title="Allergens & Nutrition"
-        subtitle="Calorie counts are approximate. Please tell our team about any allergy before ordering."
+        title={<T k="allergens.title" />}
+        subtitle="One kitchen handles gluten, milk, egg, soy, nuts, mustard and sesame, so traces can travel. Tell us about any allergy before you order. Calories are approximate."
       />
-      <section className="bg-ink pb-28 sm:pb-32">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <div className="mb-8 rounded-2xl border border-gold/30 bg-gold/5 p-4 text-sm text-sand">
-            Our kitchen handles gluten, dairy, egg, soy, nuts, mustard and sesame. We take care,
-            but we can&rsquo;t guarantee zero cross-contact. All beef is halal-certified Angus.
-          </div>
-
-          <div className="space-y-10">
-            {MENU.map((cat) => (
-              <div key={cat.id}>
-                <h2 className="mb-3 flex items-center gap-3 font-display text-2xl text-cream">
-                  <span className="text-gold">{cat.index}</span> {cat.title}
-                </h2>
-                <div className="overflow-hidden rounded-2xl border border-line">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-char text-xs uppercase tracking-widest text-muted">
-                      <tr>
-                        <th className="px-4 py-3 font-semibold">Item</th>
-                        <th className="px-4 py-3 font-semibold">Allergens</th>
-                        <th className="px-4 py-3 text-right font-semibold">kcal</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-line">
-                      {cat.items.map((item) => (
-                        <tr key={item.slug} className="text-sand">
-                          <td className="px-4 py-3 font-medium text-cream">{item.name}</td>
-                          <td className="px-4 py-3 text-muted">
-                            {item.allergens && item.allergens.length > 0
-                              ? item.allergens.join(", ")
-                              : "None major"}
-                          </td>
-                          <td className="px-4 py-3 text-right text-muted">
-                            {item.calories ?? "—"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ))}
-          </div>
+      <section className="px-4 pb-24 sm:px-8 xl:px-14">
+        <div className="gap-14 lg:columns-2">
+          {MENU.map((cat) => (
+            <table key={cat.id} className="mb-10 w-full break-inside-avoid text-left text-lg">
+              <caption className="pb-2 text-left font-display text-4xl"><T k={`cat.${cat.id}`} /></caption>
+              <thead className="border-b-2 border-coal text-base">
+                <tr>
+                  <th className="py-2 pr-4 font-semibold">Dish</th>
+                  <th className="py-2 pr-4 font-semibold">Contains</th>
+                  <th className="py-2 text-right font-semibold">kcal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cat.items.map((item) => (
+                  <tr key={item.slug} className="border-b border-seam align-top">
+                    <th scope="row" className="py-2.5 pr-4 font-semibold">{item.name}</th>
+                    <td className="py-2.5 pr-4 text-bark">{item.allergens?.length ? item.allergens.join(", ") : "None of the major ones"}</td>
+                    <td className="py-2.5 text-right font-ticket text-base">{item.calories ?? ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
         </div>
       </section>
     </>

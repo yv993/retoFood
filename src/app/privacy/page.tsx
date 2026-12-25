@@ -13,49 +13,31 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <>
-      <PageHeader eyebrow="Legal" title="Privacy Policy" subtitle={`Last updated: ${LEGAL.updated}`} />
-      <section className="bg-ink pb-28 sm:pb-32">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+      <PageHeader title="Privacy Policy" subtitle={`Last updated: ${LEGAL.updated}`} />
+      <section className="px-4 pb-24 sm:px-8 xl:px-14">
+        <div className="max-w-3xl">
           <Prose>
             <p>
-              This policy explains what personal data {LEGAL.entity} (trading as {SITE.name}, “we”)
-              collects when you use this website, why, and your rights. It&rsquo;s a plain-language
-              template — please have it reviewed by counsel before launch.
+              {SITE.name} is a concept project, not a real restaurant, and there is no company
+              behind it. The forms do work, so please use a made-up name and phone number when
+              you try them.
             </p>
-            <h2>Who we are</h2>
-            <p>
-              The data controller is {LEGAL.entity}, {LEGAL.address} (reg. {LEGAL.regNumber}).
-              Privacy enquiries: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
-            </p>
-            <h2>What we collect</h2>
+            <h2>What the site saves</h2>
             <ul>
-              <li><strong>Form details</strong> — name, phone, email and message when you make a reservation, catering or contact request, or sign up to our list.</li>
-              <li><strong>Order details</strong> — items, amounts, fulfilment choice and your delivery address or pickup. Orders are paid in cash on delivery or at the restaurant; if online card payment is enabled in future it is handled by a PCI-compliant provider (Stripe) and we never see your full card number.</li>
-              <li><strong>Local storage</strong> — your cart and language preference live in your browser, not on our servers.</li>
-              <li><strong>Analytics</strong> — only if you accept cookies (see our <Link href="/cookie-policy">Cookie Policy</Link>), we collect privacy-friendly, aggregate usage stats.</li>
+              <li><strong>Forms</strong>: the name, phone, email and message you type when you ask for a table, a catering quote or the email list, or write to us.</li>
+              <li><strong>Orders</strong>: the dishes, the amounts, and the address or pickup choice. No order is cooked, delivered or charged.</li>
+              <li><strong>Your browser</strong>: your order in progress, your language and your cookie answer stay on your device.</li>
+              <li><strong>Visit counts</strong>: only if you accept them. See the <Link href="/cookie-policy">cookie policy</Link>.</li>
             </ul>
-            <h2>How we use it</h2>
-            <ul>
-              <li>To confirm and fulfil reservations and orders and reply to your messages.</li>
-              <li>To take payment (on delivery / at the restaurant, or via Stripe if enabled) and prevent fraud/abuse.</li>
-              <li>To improve the site. We do not sell your data.</li>
-            </ul>
-            <h2>Retention</h2>
+            <h2>What it is used for</h2>
             <p>
-              We keep order and booking records for as long as needed for accounting and legal
-              obligations, then delete or anonymise them. Newsletter data is kept until you
-              unsubscribe.
+              Only to show how the ordering, booking and admin parts of the site work together. It is
+              not sold, and it is not used for advertising.
             </p>
-            <h2>Your rights</h2>
+            <h2>Removing it</h2>
             <p>
-              You can request access to, correction or deletion of your data, and unsubscribe at
-              any time. Email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
-            </p>
-            <h2>Contact</h2>
-            <p>
-              {LEGAL.entity}, {LEGAL.address}. Privacy:{" "}
-              <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> · General:{" "}
-              <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>.
+              Clear this site&rsquo;s data in your browser to remove the part on your device. Ask the
+              developer who showed you this site to delete anything you sent through a form.
             </p>
           </Prose>
         </div>

@@ -17,7 +17,7 @@ export function useLang() {
   return {
     lang,
     setLang: (l: Lang) => setCurrentLang(l),
-    t: (key: string) => translate(lang, key),
+    t: (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars),
   };
 }
 
@@ -27,4 +27,9 @@ export default function LangProvider({ children }: { children: ReactNode }) {
     initLang();
   }, []);
   return <>{children}</>;
+}
+
+/** One translated text, for use inside server components. */
+export function T({ k, vars }: { k: string; vars?: Record<string, string | number> }) {
+  return <>{useLang().t(k, vars)}</>;
 }

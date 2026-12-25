@@ -2,41 +2,46 @@
 
 import { useCart, type AddPayload } from "@/lib/cart";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useLang } from "@/components/providers/LangProvider";
 import { flyToCart } from "@/lib/flyToCart";
 import { Plus } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
-/** Small "+" overlay for cards. Adds 1 to cart without navigating. */
+/** Small "+" button on a dish. Adds 1 to cart without navigating. */
 export default function QuickAddButton({
   payload,
   className,
+  label,
 }: {
   payload: AddPayload;
   className?: string;
+  /** Show the words instead of the plus sign. */
+  label?: boolean;
 }) {
   const { addItem } = useCart();
   const { toast } = useToast();
+  const { t } = useLang();
 
   return (
     <button
       type="button"
-      aria-label={`Quick add ${payload.name} to cart`}
+      aria-label={`${t("cta.add")}: ${payload.name}`}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         addItem(payload);
-        toast({ title: "Added to cart 🛒", desc: `${payload.name} added.` });
+        toast({ title: t("cart.added"), desc: payload.name });
         const img = e.currentTarget
           .closest("[data-card]")
           ?.querySelector("img") as HTMLElement | null;
         flyToCart(img);
       }}
       className={cn(
-        "btn-gold absolute right-3 top-3 z-30 grid h-11 w-11 cursor-pointer place-items-center rounded-full shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-110 active:scale-95",
+        "btn-primary grid h-12 w-12 shrink-0 cursor-pointer place-items-center",
         className,
       )}
     >
-      <Plus width={20} height={20} />
+      {label ? <span className="text-lg font-bold">{t("cta.add")}</span> : <Plus width={24} height={24} />}
     </button>
   );
 }

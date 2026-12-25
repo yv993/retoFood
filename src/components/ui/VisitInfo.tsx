@@ -1,46 +1,38 @@
+"use client";
+
 import { SITE } from "@/lib/site";
 import MapEmbed from "@/components/ui/MapEmbed";
 import OpenStatusChip from "@/components/ui/OpenStatusChip";
-import { Pin, Clock, Phone } from "@/components/ui/icons";
+import { useLang } from "@/components/providers/LangProvider";
 
-/** Address / hours / phone card + lazy map. Shared by Home and /reserve. */
+/** Address, hours and phone in plain large type, with the map under it. */
 export default function VisitInfo({ className }: { className?: string }) {
+  const { t } = useLang();
   return (
-    <div className={`space-y-6 ${className ?? ""}`}>
-      <div className="rounded-3xl border border-line bg-ink p-7">
-        <div className="mb-5">
-          <OpenStatusChip />
+    <div className={className}>
+      <OpenStatusChip className="text-lg" />
+      <dl className="mt-4 grid gap-x-10 gap-y-5 text-lg sm:grid-cols-2">
+        <div>
+          <dt className="text-husk">{t("visit.address")}</dt>
+          <dd className="font-semibold">{SITE.contact.addressLine}</dd>
         </div>
-        <ul className="space-y-5 text-sm">
-          <li className="flex gap-3">
-            <Pin className="mt-0.5 shrink-0 text-gold" width={20} height={20} />
-            <span>
-              <span className="block font-semibold text-cream">Address</span>
-              <span className="text-muted">{SITE.contact.addressLine}</span>
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <Clock className="mt-0.5 shrink-0 text-gold" width={20} height={20} />
-            <span>
-              <span className="block font-semibold text-cream">Hours</span>
-              <span className="text-muted">{SITE.contact.hoursDisplay}</span>
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <Phone className="mt-0.5 shrink-0 text-gold" width={20} height={20} />
-            <span>
-              <span className="block font-semibold text-cream">Phone</span>
-              <a
-                href={`tel:${SITE.contact.phoneHref}`}
-                className="text-muted hover:text-gold"
-              >
-                {SITE.contact.phoneDisplay}
-              </a>
-            </span>
-          </li>
-        </ul>
-      </div>
-      <MapEmbed />
+        <div>
+          <dt className="text-husk">{t("visit.phone")}</dt>
+          <dd>
+            <a href={`tel:${SITE.contact.phoneHref}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+              {SITE.contact.phoneDisplay}
+            </a>
+          </dd>
+        </div>
+        <div className="sm:col-span-2">
+          <dt className="text-husk">{t("visit.hours")}</dt>
+          <dd className="flex flex-wrap gap-x-8 font-semibold">
+            <span>{t("visit.h1")} 11:00–23:00</span>
+            <span>{t("visit.h2")} 11:00–01:00</span>
+          </dd>
+        </div>
+      </dl>
+      <MapEmbed className="mt-7" />
     </div>
   );
 }

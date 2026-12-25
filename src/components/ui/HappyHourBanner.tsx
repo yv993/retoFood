@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { HAPPY_HOUR } from "@/lib/site";
-import { Sparkles } from "@/components/ui/icons";
+import { useLang } from "@/components/providers/LangProvider";
 
 interface Countdown {
   during: boolean;
@@ -56,6 +56,7 @@ function compute(now: Date): Countdown {
 
 export default function HappyHourBanner() {
   const [cd, setCd] = useState<Countdown | null>(null);
+  const { t } = useLang();
 
   useEffect(() => {
     const tick = () => setCd(compute(new Date()));
@@ -65,29 +66,17 @@ export default function HappyHourBanner() {
   }, []);
 
   return (
-    <div className="border-y border-gold/20 bg-gradient-to-r from-char via-ink to-char">
-      <div className="mx-auto flex max-w-content flex-col items-center justify-center gap-x-4 gap-y-1.5 px-4 py-3 text-center sm:flex-row sm:px-6">
-        <span className="inline-flex items-center gap-2 text-gold">
-          <Sparkles width={18} height={18} />
-          <span className="eyebrow">{HAPPY_HOUR.label}</span>
-        </span>
-        <span className="text-sm text-sand">
-          {HAPPY_HOUR.blurb} · {HAPPY_HOUR.daysLabel} {HAPPY_HOUR.startLabel}–
-          {HAPPY_HOUR.endLabel}
-        </span>
-
-        {/* Live countdown — fixed-size placeholder so there's no layout shift
-            after hydration (reserves the exact width before `cd` arrives). */}
-        <span
-          className="inline-flex items-center gap-2 text-sm"
-          aria-live="off"
-          suppressHydrationWarning
-        >
-          <span className="w-14 text-right text-muted">{cd?.during ? "Ends in" : "Starts in"}</span>
-          <span className="inline-block w-[8ch] text-center font-display tabular-nums text-gold">
+    <div className="bg-coal text-milk">
+      <div className="flex flex-col gap-x-8 gap-y-1 px-4 py-4 sm:px-8 md:flex-row md:items-center xl:px-14">
+        <p className="font-display text-3xl text-cheese">{t("happy.label")}</p>
+        <p className="text-lg">{t("happy.blurb")}</p>
+        {/* Fixed width, so nothing moves when the clock arrives. */}
+        <p className="font-ticket text-base md:ml-auto" aria-live="off" suppressHydrationWarning>
+          {t(cd?.during ? "pass.ends" : "happy.starts")}{" "}
+          <span className="inline-block w-[9ch] text-right font-bold tabular-nums">
             {cd ? `${cd.hh}:${cd.mm}:${cd.ss}` : "--:--:--"}
           </span>
-        </span>
+        </p>
       </div>
     </div>
   );

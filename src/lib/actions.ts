@@ -5,6 +5,7 @@ import Stripe from "stripe";
 import { sendEmail, esc, BUSINESS_EMAIL } from "@/lib/email";
 import { rateLimit } from "@/lib/ratelimit";
 import { isOpenAt } from "@/lib/hours";
+import { deliveryFeeFor } from "@/lib/site";
 import {
   createOrder,
   createReservation,
@@ -359,7 +360,6 @@ export interface CheckoutInput {
 }
 
 const PROMOS: Record<string, number> = { BURGER10: 10, YEREVAN15: 15 };
-const DELIVERY_FEE = 700;
 const VAT_RATE = 0.2;
 
 /* ------------------------------------------------------------------ */
@@ -418,7 +418,7 @@ export async function placeOrder(
     return { name: addonNames ? `${l.name} (${addonNames})` : l.name, qty, price: lineSum };
   });
 
-  const deliveryFee = input.fulfillment === "delivery" ? DELIVERY_FEE : 0;
+  const deliveryFee = deliveryFeeFor(foodTotal, input.fulfillment);
   const tax = Math.round((foodTotal + deliveryFee) * VAT_RATE);
   const tip = Math.max(0, Math.min(100000, Number(input.tip) || 0));
   const pct = input.promo ? PROMOS[input.promo.trim().toUpperCase()] ?? 0 : 0;
@@ -497,7 +497,7 @@ export async function createCheckoutSession(
     };
   });
 
-  const deliveryFee = input.fulfillment === "delivery" ? DELIVERY_FEE : 0;
+  const deliveryFee = deliveryFeeFor(foodTotal, input.fulfillment);
   if (deliveryFee) {
     line_items.push({
       quantity: 1,

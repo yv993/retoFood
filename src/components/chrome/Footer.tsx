@@ -1,9 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { SITE, NAV_LINKS } from "@/lib/site";
 import Year from "@/components/ui/Year";
 import Newsletter from "@/components/ui/Newsletter";
-import OpenStatusChip from "@/components/ui/OpenStatusChip";
 import OrderOnline from "@/components/ui/OrderOnline";
+import { useLang } from "@/components/providers/LangProvider";
 import { Instagram, Facebook, TikTok, WhatsApp, Telegram } from "@/components/ui/icons";
 
 const LEGAL = [
@@ -15,6 +17,7 @@ const LEGAL = [
 ];
 
 export default function Footer() {
+  const { t } = useLang();
   const socials = [
     { href: SITE.contact.social.instagram, label: "Instagram", Icon: Instagram },
     { href: SITE.contact.social.facebook, label: "Facebook", Icon: Facebook },
@@ -24,63 +27,47 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="border-t border-line bg-ink pb-28 pt-14 md:py-14">
-      <div className="mx-auto max-w-content px-4 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_1.3fr]">
-          {/* Brand */}
-          <div>
-            <Link href="/" className="font-display text-2xl font-bold text-cream">
-              Burger<span className="text-gold">House</span>
-            </Link>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
-              Yerevan&rsquo;s gourmet burger house. Fire, craft, and the best burger
-              you&rsquo;ll have all year.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <OpenStatusChip />
-              <OrderOnline variant="ghost" align="left" label="Order via delivery apps" />
+    <footer className="relative bg-tiledk pb-28 text-milk md:pb-10">
+      <div className="rail-bar" aria-hidden />
+      <div className="px-4 sm:px-8 xl:px-14">
+        <div className="grid gap-x-12 gap-y-10 *:min-w-0 lg:grid-cols-[330px_1fr_1.15fr] xl:gap-x-20">
+          {/* The honest part, on a ticket nobody can miss. */}
+          <div id="concept" className="ticket max-w-[330px] scroll-mt-28">
+            <div className="ticket-torn px-6 pb-9 pt-10 font-ticket text-[15px] leading-relaxed">
+              <p className="font-display text-4xl">{t("concept.title")}</p>
+              <p className="mt-3">{t("concept.body")}</p>
             </div>
           </div>
 
-          {/* Nav */}
-          <nav aria-label="Footer" className="flex flex-col gap-3 text-sm">
-            <span className="eyebrow text-muted">Explore</span>
-            <Link href="/" className="text-sand hover:text-gold">
-              Home
-            </Link>
-            {NAV_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="text-sand hover:text-gold">
-                {l.label}
-              </Link>
-            ))}
-            <Link href="/contact" className="text-sand hover:text-gold">
-              Contact
-            </Link>
+          <nav aria-label="Footer" className="pt-2 lg:pt-12">
+            <h2 className="font-display text-3xl">{t("footer.explore")}</h2>
+            <div className="mt-3 grid grid-cols-2 gap-x-8 text-lg">
+              {[...NAV_LINKS, { href: "/contact", key: "nav.contact" }, { href: "/", key: "nav.home" }].map((l) => (
+                <Link key={l.href} href={l.href} className="flex min-h-11 items-center text-oat hover:text-cheese">
+                  {t(l.key)}
+                </Link>
+              ))}
+            </div>
           </nav>
 
-          {/* Newsletter */}
-          <div>
+          <div className="flex flex-col gap-8 lg:pt-12">
             <Newsletter />
+            <OrderOnline variant="ghost" align="left" up label={t("cta.apps")} className="self-start" />
           </div>
         </div>
 
-        {/* Legal */}
-        <nav
-          aria-label="Legal"
-          className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-line pt-6 text-xs text-muted"
-        >
-          {LEGAL.map((l) => (
-            <Link key={l.href} href={l.href} className="hover:text-gold">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="mt-6 flex flex-col items-center gap-4 pt-2 sm:flex-row sm:justify-between">
-          <p className="text-xs text-muted">
-            © <Year /> {SITE.name} {SITE.contact.city}. All rights reserved.
+        <div className="mt-12 flex flex-col gap-4 border-t border-milk/20 pt-5 text-base text-oat lg:flex-row lg:items-center lg:justify-between">
+          <p>
+            © <Year /> {SITE.name}, {SITE.contact.city}
           </p>
-          <div className="flex items-center gap-3">
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-6">
+            {LEGAL.map((l) => (
+              <Link key={l.href} href={l.href} className="flex min-h-11 min-w-11 items-center hover:text-cheese">
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="-ml-3 flex lg:-mr-3 lg:ml-0">
             {socials.map(({ href, label, Icon }) => (
               <a
                 key={label}
@@ -88,13 +75,12 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-line text-sand transition-colors duration-200 hover:border-gold hover:text-gold"
+                className="grid h-11 w-11 place-items-center hover:text-cheese"
               >
-                <Icon width={19} height={19} />
+                <Icon width={21} height={21} />
               </a>
             ))}
           </div>
-          <p className="text-xs text-muted">Crafted with fire in {SITE.contact.city} 🇦🇲</p>
         </div>
       </div>
     </footer>

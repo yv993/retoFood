@@ -4,56 +4,39 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SITE } from "@/lib/site";
 import { useCart } from "@/lib/cart";
-import { Phone, Bag } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
+import { useLang } from "@/components/providers/LangProvider";
+import { Phone } from "@/components/ui/icons";
 
-/** Always-reachable mobile action bar: Cart · Menu · Reserve · Call. */
+/** Always-reachable bar on phones: menu, table, call, and the order once it has something. */
 export default function MobileActionBar() {
   const pathname = usePathname();
   const { count, openCart } = useCart();
+  const { t } = useLang();
 
-  // Item detail pages render their own sticky "Add to order" bar.
-  if (/^\/menu\/.+/.test(pathname)) return null;
+  // Dish pages have their own sticky "Add to order" bar; checkout has one job.
+  if (/^\/menu\/.+/.test(pathname) || pathname === "/checkout" || pathname.startsWith("/admin")) return null;
 
+  const cls = "flex min-h-12 items-center justify-center rounded px-2 text-[17px] font-bold";
   return (
-    <div className="fixed inset-x-0 bottom-0 z-(--z-actionbar) border-t border-line bg-char/90 backdrop-blur md:hidden">
-      <div
-        className="mx-auto grid max-w-content grid-cols-4 gap-2 px-3 py-2"
-        style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
-      >
-        <button
-          type="button"
-          onClick={openCart}
-          aria-label={`Open cart, ${count} item${count === 1 ? "" : "s"}`}
-          className={cn(
-            "relative flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-sm font-semibold",
-            count > 0 ? "border-gold/40 bg-gold/10 text-gold" : "border-line bg-ink text-cream",
-          )}
-        >
-          <Bag width={16} height={16} /> Cart
-          {count > 0 && (
-            <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[11px] font-bold text-ink">
-              {count > 99 ? "99+" : count}
-            </span>
-          )}
-        </button>
-        <Link
-          href="/menu"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-ink px-2 py-2.5 text-sm font-semibold text-cream"
-        >
-          Menu
+    <div
+      className="fixed inset-x-0 bottom-0 z-(--z-actionbar) bg-tiledk px-3 pt-2 text-milk md:hidden"
+      style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+    >
+      <div className="grid grid-cols-[1fr_1fr_3.25rem] gap-2">
+        {count > 0 ? (
+          <button type="button" onClick={openCart} className={`${cls} btn-primary cursor-pointer`}>
+            {t("cart.tab")} {count}
+          </button>
+        ) : (
+          <Link href="/menu" className={`${cls} btn-primary`}>
+            {t("nav.menu")}
+          </Link>
+        )}
+        <Link href="/reserve" className={`${cls} btn-line`}>
+          {t("nav.reserve")}
         </Link>
-        <Link
-          href="/reserve"
-          className="btn-gold flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-bold"
-        >
-          Reserve
-        </Link>
-        <a
-          href={`tel:${SITE.contact.phoneHref}`}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-ink px-2 py-2.5 text-sm font-semibold text-cream"
-        >
-          <Phone width={16} height={16} /> Call
+        <a href={`tel:${SITE.contact.phoneHref}`} aria-label={t("cta.call")} className={`${cls} btn-line`}>
+          <Phone width={20} height={20} />
         </a>
       </div>
     </div>

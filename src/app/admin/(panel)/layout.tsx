@@ -18,9 +18,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         {/* Sidebar */}
         <aside className="lg:w-56 lg:shrink-0">
           <div className="flex items-center justify-between lg:flex-col lg:items-stretch lg:gap-6">
-            <Link href="/" className="font-display text-xl text-cream">
-              Burger<span className="text-gold">House</span>
-              <span className="mt-0.5 block text-xs font-normal text-muted">Admin</span>
+            <Link href="/" className="font-display text-xl text-coal">
+              Burger<span className="text-tile">House</span>
+              <span className="mt-0.5 block text-xs font-normal text-husk">Admin</span>
             </Link>
             <div className="lg:mt-2">
               <AdminNav />
@@ -29,7 +29,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <form action={logout} className="mt-6">
             <button
               type="submit"
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-sand transition-colors hover:border-gold hover:text-gold"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded border border-seam px-4 py-2.5 text-sm font-semibold text-bark transition-colors hover:border-coal hover:text-tile"
             >
               <LogOut width={16} height={16} /> Sign out
             </button>
@@ -39,13 +39,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         {/* Main */}
         <main className="min-w-0 flex-1">
           {!adminConfigured() && (
-            <div className="mb-6 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-xs text-gold">
+            <div className="mb-6 rounded border border-coal/40 bg-cheese/25 px-4 py-3 text-xs text-tile">
               Dev preview — <code>ADMIN_PASSWORD</code> is not set, so this panel is unprotected.
               Set it before deploying.
             </div>
           )}
           {mode === "memory" && (
-            <div className="mb-6 rounded-xl border border-ember/40 bg-ember/10 px-4 py-3 text-xs text-ember">
+            <div className="mb-6 rounded border border-pepper/40 bg-pepper/10 px-4 py-3 text-xs text-pepper">
               In-memory store — records reset on redeploy. Configure Prisma + Postgres for durable
               storage (see DEPLOYMENT.md).
             </div>

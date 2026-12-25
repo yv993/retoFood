@@ -21,9 +21,9 @@ export default async function NewsletterPage({ searchParams }: SP) {
         rows={rows}
         empty={<EmptyState title="No subscribers yet" hint="Signups from the footer and pop-ups appear here." />}
         columns={[
-          { header: "Email", cell: (n) => <span className="text-cream">{n.email}</span> },
-          { header: "Source", cell: (n) => <span className="text-sand">{n.source ?? "—"}</span> },
-          { header: "Joined", cell: (n) => <span className="whitespace-nowrap text-xs text-muted">{dateTime(n.createdAt)}</span> },
+          { header: "Email", cell: (n) => <span className="text-coal">{n.email}</span> },
+          { header: "Source", cell: (n) => <span className="text-bark">{n.source ?? "—"}</span> },
+          { header: "Joined", cell: (n) => <span className="whitespace-nowrap text-xs text-husk">{dateTime(n.createdAt)}</span> },
           {
             header: "Status",
             cell: (n) => <StatusForm model="newsletter" id={n.id} current={n.status} statuses={NEWSLETTER_STATUSES} />,

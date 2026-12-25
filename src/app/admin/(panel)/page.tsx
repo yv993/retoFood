@@ -34,10 +34,10 @@ export default async function AdminDashboard() {
           <Link
             key={card.key}
             href={card.href}
-            className="rounded-2xl border border-line bg-char p-5 transition-colors hover:border-gold/40"
+            className="rounded-md border border-seam bg-card p-5 transition-colors hover:border-coal/40"
           >
-            <p className="text-sm text-muted">{card.label}</p>
-            <p className="mt-2 font-display text-4xl text-gold">{c[card.key] ?? 0}</p>
+            <p className="text-sm text-husk">{card.label}</p>
+            <p className="mt-2 font-display text-4xl text-tile">{c[card.key] ?? 0}</p>
           </Link>
         ))}
       </div>
@@ -85,14 +85,14 @@ function RecentPanel({
   const items = Array.isArray(children) ? children : [children];
   const hasItems = items.some(Boolean) && items.length > 0;
   return (
-    <section className="rounded-2xl border border-line bg-char/40 p-5">
+    <section className="rounded-md border border-seam bg-card/40 p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-lg text-cream">{title}</h2>
-        <Link href={href} className="text-sm font-semibold text-goldlt hover:text-gold">
+        <h2 className="font-display text-lg text-coal">{title}</h2>
+        <Link href={href} className="text-sm font-semibold text-tile hover:text-tile">
           View all →
         </Link>
       </div>
-      {hasItems ? <ul className="divide-y divide-line">{children}</ul> : <p className="py-6 text-sm text-muted">{empty}</p>}
+      {hasItems ? <ul className="divide-y divide-seam">{children}</ul> : <p className="py-6 text-sm text-husk">{empty}</p>}
     </section>
   );
 }
@@ -112,10 +112,10 @@ function Row({
 }) {
   return (
     <li>
-      <Link href={href} className="flex items-center justify-between gap-3 py-3 transition-colors hover:text-gold">
+      <Link href={href} className="flex items-center justify-between gap-3 py-3 transition-colors hover:text-tile">
         <span className="min-w-0">
-          <span className="block truncate text-sm text-cream">{children}</span>
-          <span className="block font-mono text-xs text-muted">{ref_} · {dateTime(when)}</span>
+          <span className="block truncate text-sm text-coal">{children}</span>
+          <span className="block font-mono text-xs text-husk">{ref_} · {dateTime(when)}</span>
         </span>
         <StatusBadge status={status} />
       </Link>

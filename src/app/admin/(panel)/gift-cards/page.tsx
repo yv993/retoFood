@@ -20,10 +20,10 @@ export default async function GiftCardsPage({ searchParams }: SP) {
         detailBase="/admin/gift-cards"
         empty={<EmptyState title="No gift cards yet" hint="Requests from /gift-cards appear here." />}
         columns={[
-          { header: "Ref", cell: (g) => <span className="font-mono text-xs text-sand">{g.ref}</span> },
-          { header: "Amount", cell: (g) => <span className="font-semibold text-gold">{dramFmt(g.amount)}</span> },
-          { header: "Buyer", cell: (g) => <span className="text-sand">{g.buyerEmail ?? "—"}</span> },
-          { header: "Created", cell: (g) => <span className="whitespace-nowrap text-xs text-muted">{dateTime(g.createdAt)}</span> },
+          { header: "Ref", cell: (g) => <span className="font-mono text-xs text-bark">{g.ref}</span> },
+          { header: "Amount", cell: (g) => <span className="font-semibold text-tile">{dramFmt(g.amount)}</span> },
+          { header: "Buyer", cell: (g) => <span className="text-bark">{g.buyerEmail ?? "—"}</span> },
+          { header: "Created", cell: (g) => <span className="whitespace-nowrap text-xs text-husk">{dateTime(g.createdAt)}</span> },
           {
             header: "Status",
             cell: (g) => <StatusForm model="gift-cards" id={g.id} current={g.status} statuses={GIFTCARD_STATUSES} />,

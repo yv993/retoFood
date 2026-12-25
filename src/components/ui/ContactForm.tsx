@@ -2,89 +2,68 @@
 
 import { useState } from "react";
 import { useToast } from "@/components/ui/ToastProvider";
-import { fireConfetti } from "@/lib/confetti";
+import { useLang } from "@/components/providers/LangProvider";
+import Field from "@/components/ui/Field";
 import { submitContact } from "@/lib/actions";
-import { cn } from "@/lib/cn";
 
-interface Errors {
-  name?: string;
-  email?: string;
-  message?: string;
-}
+const EMPTY = { name: "", email: "", phone: "", message: "", company: "" }; // company = honeypot
+type Key = keyof typeof EMPTY;
 
 export default function ContactForm() {
   const { toast } = useToast();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
-  const [company, setCompany] = useState(""); // honeypot
-  const [errors, setErrors] = useState<Errors>({});
+  const { t } = useLang();
+  const [v, setV] = useState(EMPTY);
+  const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
   const [pending, setPending] = useState(false);
+
+  const bind = (k: Key) => ({
+    value: v[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setV((x) => ({ ...x, [k]: e.target.value }));
+      setErrors((x) => ({ ...x, [k]: undefined }));
+    },
+  });
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
-    const err: Errors = {};
-    if (!name.trim()) err.name = "Please enter your name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) err.email = "Enter a valid email.";
-    if (message.trim().length < 5) err.message = "Add a short message.";
+    const err: typeof errors = {};
+    if (!v.name.trim()) err.name = t("co.errName");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) err.email = t("form.errEmail");
+    if (v.message.trim().length < 5) err.message = t("form.errMessage");
     setErrors(err);
-    if (Object.keys(err).length) return;
+    const first = Object.keys(err)[0];
+    if (first) return document.getElementById(`ct-${first}`)?.focus();
 
     setPending(true);
-    const res = await submitContact({ name, email, phone, message, company });
+    const res = await submitContact(v);
     setPending(false);
     if (res.ok) {
-      toast({ title: "Message sent 🎉", desc: "Thanks — we'll get back to you shortly." });
-      fireConfetti();
-      setName("");
-      setEmail("");
-      setPhone("");
-      setMessage("");
-      setErrors({});
+      toast({ title: t("form.sent") });
+      setV(EMPTY);
     } else {
-      toast({ title: "Couldn't send that", desc: res.error, tone: "error" });
+      toast({ title: t("form.fail"), desc: res.error, tone: "error" });
     }
   }
 
-  const base =
-    "w-full rounded-xl border bg-char px-4 py-3 text-cream placeholder-muted focus:outline-none transition-colors";
-  const bd = (e?: string) => (e ? "border-ember focus:border-ember" : "border-line focus:border-gold");
-
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
-      <input type="text" name="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} className="hidden" aria-hidden />
-      <div>
-        <label htmlFor="ct-name" className="mb-1.5 block text-sm font-semibold text-sand">Full name</label>
-        <input id="ct-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "ct-name-err" : undefined} className={cn(base, bd(errors.name))} />
-        {errors.name && <p id="ct-name-err" role="alert" className="mt-1 text-xs text-flamelt">{errors.name}</p>}
-      </div>
-      <div>
-        <label htmlFor="ct-email" className="mb-1.5 block text-sm font-semibold text-sand">Email</label>
-        <input id="ct-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@email.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? "ct-email-err" : undefined} className={cn(base, bd(errors.email))} />
-        {errors.email && <p id="ct-email-err" role="alert" className="mt-1 text-xs text-flamelt">{errors.email}</p>}
-      </div>
-      <div className="sm:col-span-2">
-        <label htmlFor="ct-phone" className="mb-1.5 block text-sm font-semibold text-sand">
-          Phone <span className="font-normal text-muted">(optional)</span>
-        </label>
-        <input id="ct-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+374 ..." className={cn(base, bd())} />
-      </div>
-      <div className="sm:col-span-2">
-        <label htmlFor="ct-msg" className="mb-1.5 block text-sm font-semibold text-sand">Message</label>
-        <textarea id="ct-msg" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="How can we help?" aria-invalid={!!errors.message} aria-describedby={errors.message ? "ct-msg-err" : undefined} className={cn(base, bd(errors.message))} />
-        {errors.message && <p id="ct-msg-err" role="alert" className="mt-1 text-xs text-flamelt">{errors.message}</p>}
-      </div>
-      <div className="sm:col-span-2">
-        <button
-          type="submit"
-          disabled={pending}
-          className="btn-gold beam inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-bold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {pending ? "Sending…" : "Send message"}
-        </button>
-      </div>
+      <input type="text" name="company" tabIndex={-1} autoComplete="off" {...bind("company")} className="hidden" aria-hidden />
+      <Field id="ct-name" label={t("form.name")} error={errors.name}>
+        {(p) => <input {...p} {...bind("name")} autoComplete="name" />}
+      </Field>
+      <Field id="ct-email" label={t("form.email")} error={errors.email}>
+        {(p) => <input {...p} {...bind("email")} type="email" autoComplete="email" />}
+      </Field>
+      <Field id="ct-phone" label={t("form.phoneOpt")} className="sm:col-span-2">
+        {(p) => <input {...p} {...bind("phone")} type="tel" autoComplete="tel" placeholder="+374" />}
+      </Field>
+      <Field id="ct-message" label={t("form.message")} error={errors.message} className="sm:col-span-2">
+        {(p) => <textarea {...p} {...bind("message")} rows={5} />}
+      </Field>
+      <button type="submit" disabled={pending} className="btn-primary min-h-14 cursor-pointer px-10 text-xl font-bold sm:justify-self-start">
+        {pending ? t("co.placing") : t("form.send")}
+      </button>
     </form>
   );
 }

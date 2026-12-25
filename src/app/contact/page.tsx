@@ -1,75 +1,47 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/ui/PageHeader";
-import { Reveal } from "@/components/motion/primitives";
 import ContactForm from "@/components/ui/ContactForm";
 import VisitInfo from "@/components/ui/VisitInfo";
+import { T } from "@/components/providers/LangProvider";
 import { SITE } from "@/lib/site";
 import { Phone, Mail, WhatsApp, Telegram } from "@/components/ui/icons";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description:
-    "Get in touch with BurgerHouse Yerevan — call, email, WhatsApp or Telegram, or send us a message.",
+  description: "Call, email or message BurgerHouse in Yerevan, or send us a note from this page.",
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
-  const methods = [
-    { Icon: Phone, label: "Call us", value: SITE.contact.phoneDisplay, href: `tel:${SITE.contact.phoneHref}`, ext: false },
-    { Icon: Mail, label: "Email", value: SITE.contact.email, href: `mailto:${SITE.contact.email}`, ext: false },
-    { Icon: WhatsApp, label: "WhatsApp", value: SITE.contact.whatsappDisplay, href: SITE.contact.whatsappHref, ext: true },
-    { Icon: Telegram, label: "Telegram", value: SITE.contact.telegramDisplay, href: SITE.contact.telegramHref, ext: true },
-  ];
+const WAYS = [
+  { Icon: Phone, name: "", value: SITE.contact.phoneDisplay, href: `tel:${SITE.contact.phoneHref}` },
+  { Icon: Mail, name: "", value: SITE.contact.email, href: `mailto:${SITE.contact.email}` },
+  { Icon: WhatsApp, name: "", value: SITE.contact.whatsappDisplay, href: SITE.contact.whatsappHref },
+  { Icon: Telegram, name: "Telegram", value: SITE.contact.telegramDisplay, href: SITE.contact.telegramHref },
+];
 
+export default function ContactPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Say hello"
-        title="Contact us"
-        subtitle="Questions, feedback, big orders — reach us however suits you."
-      />
-
-      <section className="bg-ink pb-24 sm:pb-32">
-        <div className="mx-auto max-w-content px-4 sm:px-6">
-          <div className="grid gap-8 lg:grid-cols-5">
-            <Reveal className="lg:col-span-3">
-              <div className="rounded-3xl border border-line bg-char p-7 sm:p-9">
-                <ContactForm />
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.08} className="space-y-6 lg:col-span-2">
-              <div className="rounded-3xl border border-line bg-char p-6">
-                <h2 className="font-display text-xl text-cream">Reach us directly</h2>
-                <ul className="mt-4 space-y-2">
-                  {methods.map((m) => (
-                    <li key={m.label}>
-                      <a
-                        href={m.href}
-                        {...(m.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="group flex items-center gap-3 rounded-xl border border-line bg-ink px-4 py-3 transition-colors hover:border-gold/50"
-                      >
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-gold/30 bg-gold/10 text-gold">
-                          <m.Icon width={20} height={20} />
-                        </span>
-                        <span>
-                          <span className="block text-xs uppercase tracking-widest text-muted">
-                            {m.label}
-                          </span>
-                          <span className="font-semibold text-cream group-hover:text-gold">
-                            {m.value}
-                          </span>
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <VisitInfo />
-            </Reveal>
-          </div>
-        </div>
+      <PageHeader title={<T k="contact.title" />} subtitle={<T k="contact.sub" />} />
+      <section className="grid gap-14 *:min-w-0 px-4 pb-20 sm:px-8 lg:grid-cols-[1fr_1fr] xl:gap-24 xl:px-14">
+        <ContactForm />
+        <ul className="border-t-2 border-coal lg:-mt-2">
+          {WAYS.map(({ Icon, name, value, href }) => (
+            <li key={href} className="border-b-2 border-coal">
+              <a
+                href={href}
+                {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="flex min-h-20 items-center gap-5 py-3 text-xl font-bold hover:bg-card sm:text-3xl"
+              >
+                <Icon width={28} height={28} aria-hidden className="shrink-0 text-tile" />
+                <span className="min-w-0 break-words">{value}</span>
+                {name && <span className="ml-auto text-lg font-normal text-bark">{name}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
+      <section className="bg-card px-4 py-16 sm:px-8 xl:px-14"><VisitInfo /></section>
     </>
   );
 }

@@ -2,7 +2,8 @@
 
 import SafeImage from "@/components/ui/SafeImage";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { unsplash, BLUR, type GALLERY } from "@/lib/site";
+import { unsplash, type GALLERY } from "@/lib/site";
+import { useLang } from "@/components/providers/LangProvider";
 import { cn } from "@/lib/cn";
 import { CloseIcon, ChevronLeft, ChevronRight } from "@/components/ui/icons";
 
@@ -20,6 +21,7 @@ export default function Lightbox({
   onClose: () => void;
   onNavigate: (next: number) => void;
 }) {
+  const { t } = useLang();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
@@ -81,61 +83,34 @@ export default function Lightbox({
   const current = index !== null ? images[index] : null;
   if (!open || !current) return null;
 
+  const arrow = "btn-line absolute top-1/2 grid w-12 -translate-y-1/2 cursor-pointer place-items-center bg-night/70";
   return (
     <div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Image viewer"
-      className={cn(
-        "fade-mount fixed inset-0 z-(--z-lightbox) grid place-items-center bg-ink/95 p-4 backdrop-blur",
-        shown && "shown",
-      )}
+      aria-label={current.alt}
+      className={cn("fade-mount fixed inset-0 z-(--z-lightbox) flex flex-col bg-night/97 p-3 text-milk sm:p-5", shown && "shown")}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <button
-        ref={closeRef}
-        onClick={onClose}
-        aria-label="Close"
-        className="absolute right-4 top-4 grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-line bg-char/70 text-cream hover:border-gold hover:text-gold"
-      >
-        <CloseIcon width={22} height={22} />
-      </button>
-
-      <button
-        onClick={() => go(-1)}
-        aria-label="Previous image"
-        className="absolute left-3 top-1/2 grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-line bg-char/70 text-cream hover:border-gold hover:text-gold sm:left-6"
-      >
-        <ChevronLeft width={24} height={24} />
-      </button>
-
-      <div className="relative h-[78vh] w-full max-w-5xl overflow-hidden rounded-2xl border border-line">
-        <SafeImage
-          key={current.id}
-          src={unsplash(current.id, 1600)}
-          alt={current.alt}
-          fill
-          sizes="(max-width: 1024px) 100vw, 1024px"
-          placeholder="blur"
-          blurDataURL={BLUR}
-          className="object-contain"
-        />
+      <div className="flex items-center justify-between gap-4 pb-3">
+        <p className="text-lg">{current.alt}</p>
+        <button ref={closeRef} type="button" onClick={onClose} aria-label={t("cart.close")} className="btn-line grid w-12 shrink-0 cursor-pointer place-items-center">
+          <CloseIcon width={22} height={22} />
+        </button>
       </div>
-
-      <button
-        onClick={() => go(1)}
-        aria-label="Next image"
-        className="absolute right-3 top-1/2 grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-line bg-char/70 text-cream hover:border-gold hover:text-gold sm:right-6"
-      >
-        <ChevronRight width={24} height={24} />
-      </button>
-
-      <p className="absolute bottom-5 left-1/2 -translate-x-1/2 text-sm text-muted">
-        {(index ?? 0) + 1} / {images.length}
-      </p>
+      <div className="relative min-h-0 flex-1">
+        <SafeImage key={current.id} src={unsplash(current.id, 1800)} alt={current.alt} fill sizes="100vw" className="object-contain" />
+        <button type="button" onClick={() => go(-1)} aria-label={t("gallery.prev")} className={cn(arrow, "left-0")}>
+          <ChevronLeft width={24} height={24} />
+        </button>
+        <button type="button" onClick={() => go(1)} aria-label={t("gallery.next")} className={cn(arrow, "right-0")}>
+          <ChevronRight width={24} height={24} />
+        </button>
+      </div>
+      <p className="pt-3 text-center font-ticket">{(index ?? 0) + 1} / {images.length}</p>
     </div>
   );
 }

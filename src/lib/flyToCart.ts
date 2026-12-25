@@ -17,12 +17,10 @@ export function flyToCart(sourceImg: HTMLElement | null | undefined) {
     top: `${s.top}px`,
     width: `${s.width}px`,
     height: `${s.height}px`,
-    borderRadius: "14px",
-    objectFit: "cover",
+    objectFit: "contain",
     zIndex: "130",
     pointerEvents: "none",
     margin: "0",
-    boxShadow: "0 20px 40px -12px rgba(0,0,0,.6)",
   });
   document.body.appendChild(clone);
 

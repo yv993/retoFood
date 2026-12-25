@@ -1,25 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/ui/ToastProvider";
-import { fireConfetti } from "@/lib/confetti";
+import { useLang } from "@/components/providers/LangProvider";
+import Field from "@/components/ui/Field";
+import QtyStepper from "@/components/ui/QtyStepper";
 import { submitReservation } from "@/lib/actions";
 import { slotsForDay } from "@/lib/hours";
-import { Minus, Plus, Calendar, Clock, Users } from "@/components/ui/icons";
-import { cn } from "@/lib/cn";
-
-interface Errors {
-  name?: string;
-  phone?: string;
-  date?: string;
-  time?: string;
-}
 
 const MAX_GUESTS = 12;
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const LOCALE = { en: "en-GB", ru: "ru-RU", hy: "hy-AM" };
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+type Errors = Partial<Record<"date" | "time" | "name" | "phone", string>>;
 
+/** Guests, day, time; the table's ticket fills in beside them. */
 export default function ReservationForm() {
   const { toast } = useToast();
+  const { t, lang } = useLang();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
@@ -29,231 +27,148 @@ export default function ReservationForm() {
   const [company, setCompany] = useState(""); // honeypot
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
+  // The next seven days are worked out in the visitor's browser, not at build time.
+  const [week, setWeek] = useState<Date[]>([]);
+  useEffect(() => {
+    const id = requestAnimationFrame(() =>
+      setWeek(Array.from({ length: 7 }, (_, i) => new Date(new Date().setHours(12, 0, 0, 0) + i * 864e5))),
+    );
+    return () => cancelAnimationFrame(id);
+  }, []);
 
-  // Slots limited to opening hours for the chosen day; past slots removed if today.
+  const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE[lang], o).format(d);
+  const chosen = date ? new Date(`${date}T12:00`) : null;
+
+  // Slots follow the opening hours; today's need half an hour of notice.
   const slots = useMemo(() => {
     if (!date) return [];
-    const d = new Date(`${date}T00:00`);
-    if (Number.isNaN(d.getTime())) return [];
-    let list = slotsForDay(d.getDay());
-    if (date === todayStr()) {
-      const now = new Date();
-      const mins = now.getHours() * 60 + now.getMinutes();
-      list = list.filter((s) => {
-        const [h, m] = s.split(":").map(Number);
-        return h * 60 + m > mins + 30; // need 30 min lead time
-      });
-    }
-    return list;
+    const list = slotsForDay(new Date(`${date}T12:00`).getDay());
+    const now = new Date();
+    if (date !== iso(now)) return list;
+    const mins = now.getHours() * 60 + now.getMinutes() + 30;
+    return list.filter((s) => {
+      const [h, m] = s.split(":").map(Number);
+      return h * 60 + m > mins;
+    });
   }, [date]);
 
-  function validate(): Errors {
-    const e: Errors = {};
-    if (!name.trim()) e.name = "Please enter your name.";
-    if (!phone.trim()) e.phone = "We need a phone number to confirm.";
-    else if (!/^[0-9 +()-]{6,18}$/.test(phone.trim())) e.phone = "Enter a valid phone number.";
-    if (!date) e.date = "Pick a date.";
-    if (!time) e.time = "Pick a time slot.";
-    return e;
-  }
+  const pickDate = (d: string) => {
+    setDate(d);
+    setTime("");
+    setErrors((x) => ({ ...x, date: undefined, time: undefined }));
+  };
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
-    const found = validate();
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    const bad: Errors = {};
+    if (!date) bad.date = t("res.pickDay");
+    if (!time) bad.time = t("res.pickTime");
+    if (!name.trim()) bad.name = t("co.errName");
+    if (!/^[0-9 +()-]{6,18}$/.test(phone.trim())) bad.phone = t("co.errPhone");
+    setErrors(bad);
+    const first = Object.keys(bad)[0];
+    if (first) return document.getElementById(`r-${first}`)?.focus();
 
     setPending(true);
     const res = await submitReservation({ name, phone, date, time, guests, notes: note, company });
     setPending(false);
-
     if (res.ok) {
-      toast({
-        title: "Reservation requested 🎉",
-        desc: `Thanks ${name.trim().split(" ")[0]} — we'll confirm your table for ${guests} by phone shortly.`,
-      });
-      fireConfetti();
+      toast({ title: t("res.ok"), desc: `${t("res.ticket", { n: guests })}, ${time}` });
       setName("");
       setPhone("");
       setDate("");
       setTime("");
       setGuests(2);
       setNote("");
-      setErrors({});
     } else {
-      toast({ title: "Hmm — that didn't go through", desc: res.error, tone: "error" });
+      toast({ title: t("form.fail"), desc: res.error, tone: "error" });
     }
   }
 
-  const fieldBase =
-    "w-full rounded-xl border bg-char px-4 py-3 text-cream placeholder-muted focus:outline-none transition-colors";
-  const border = (err?: string) =>
-    err ? "border-ember focus:border-ember" : "border-line focus:border-gold";
-
+  const legend = "mb-3 font-display text-4xl sm:text-5xl";
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
-      {/* Honeypot — visually hidden, ignored by humans */}
-      <input
-        type="text"
-        name="company"
-        tabIndex={-1}
-        autoComplete="off"
-        value={company}
-        onChange={(e) => setCompany(e.target.value)}
-        className="hidden"
-        aria-hidden
-      />
+    <form onSubmit={onSubmit} noValidate className="grid items-start gap-12 *:min-w-0 lg:grid-cols-[1fr_400px] xl:gap-20">
+      <div className="space-y-10">
+        <input type="text" name="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} className="hidden" aria-hidden />
 
-      <div>
-        <label htmlFor="r-name" className="mb-1.5 block text-sm font-semibold text-sand">
-          Full name
-        </label>
-        <input
-          id="r-name"
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
-          }}
-          autoComplete="name"
-          placeholder="Your name"
-          aria-invalid={!!errors.name}
-          className={cn(fieldBase, border(errors.name))}
-        />
-        {errors.name && <p className="mt-1 text-xs text-flamelt">{errors.name}</p>}
+        <fieldset>
+          <legend className={legend}>{t("res.guests")}</legend>
+          <div className="flex flex-wrap items-center gap-5">
+            <QtyStepper value={guests} min={1} max={MAX_GUESTS} onChange={setGuests} />
+            {guests >= MAX_GUESTS && <span className="text-lg text-bark">{t("res.big")}</span>}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className={legend}>{t("res.day")}</legend>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+            {week.map((d) => (
+              <button key={iso(d)} type="button" aria-pressed={date === iso(d)} onClick={() => pickDate(iso(d))} className="pick px-1 text-center">
+                <span className="block text-[15px] font-normal">{fmt(d, { weekday: "short" })}</span>
+                <span className="block text-2xl font-bold leading-tight">{d.getDate()}</span>
+              </button>
+            ))}
+          </div>
+          <Field id="r-date" label={t("res.other")} error={errors.date} className="mt-4 max-w-60">
+            {(p) => <input {...p} type="date" min={week[0] && iso(week[0])} value={date} onChange={(e) => pickDate(e.target.value)} />}
+          </Field>
+        </fieldset>
+
+        <fieldset id="r-time" tabIndex={-1} className="outline-none">
+          <legend className={legend}>{t("res.time")}</legend>
+          {!date ? (
+            <p className="text-lg text-bark">{t("res.pickDay")}</p>
+          ) : slots.length === 0 ? (
+            <p className="text-lg text-bark">{t("res.noSlots")}</p>
+          ) : (
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-8">
+              {slots.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={time === s}
+                  onClick={() => {
+                    setTime(s);
+                    setErrors((x) => ({ ...x, time: undefined }));
+                  }}
+                  className="pick px-0 text-center tabular-nums"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+          {errors.time && date && <p className="field-error">{errors.time}</p>}
+        </fieldset>
+
+        <fieldset className="grid gap-5 sm:grid-cols-2">
+          <legend className={legend}>{t("co.details")}</legend>
+          <Field id="r-name" label={t("form.name")} error={errors.name}>
+            {(p) => <input {...p} value={name} autoComplete="name" onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: undefined })); }} />}
+          </Field>
+          <Field id="r-phone" label={t("form.phone")} error={errors.phone}>
+            {(p) => <input {...p} type="tel" value={phone} autoComplete="tel" placeholder="+374" onChange={(e) => { setPhone(e.target.value); setErrors((x) => ({ ...x, phone: undefined })); }} />}
+          </Field>
+          <Field id="r-note" label={t("res.notes")} className="sm:col-span-2">
+            {(p) => <textarea {...p} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}
+          </Field>
+        </fieldset>
       </div>
 
-      <div>
-        <label htmlFor="r-phone" className="mb-1.5 block text-sm font-semibold text-sand">
-          Phone
-        </label>
-        <input
-          id="r-phone"
-          type="tel"
-          value={phone}
-          onChange={(e) => {
-            setPhone(e.target.value);
-            if (errors.phone) setErrors((p) => ({ ...p, phone: undefined }));
-          }}
-          autoComplete="tel"
-          placeholder="+374 ..."
-          aria-invalid={!!errors.phone}
-          className={cn(fieldBase, border(errors.phone))}
-        />
-        {errors.phone && <p className="mt-1 text-xs text-flamelt">{errors.phone}</p>}
-      </div>
-
-      <div>
-        <label htmlFor="r-date" className="mb-1.5 block text-sm font-semibold text-sand">
-          <span className="inline-flex items-center gap-1.5">
-            <Calendar width={14} height={14} className="text-gold" /> Date
-          </span>
-        </label>
-        <input
-          id="r-date"
-          type="date"
-          min={todayStr()}
-          value={date}
-          onChange={(e) => {
-            setDate(e.target.value);
-            setTime("");
-            if (errors.date) setErrors((p) => ({ ...p, date: undefined }));
-          }}
-          aria-invalid={!!errors.date}
-          className={cn(fieldBase, border(errors.date), "[color-scheme:dark]")}
-        />
-        {errors.date && <p className="mt-1 text-xs text-flamelt">{errors.date}</p>}
-      </div>
-
-      <div>
-        <label htmlFor="r-time" className="mb-1.5 block text-sm font-semibold text-sand">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock width={14} height={14} className="text-gold" /> Time slot
-          </span>
-        </label>
-        <select
-          id="r-time"
-          value={time}
-          disabled={!date}
-          onChange={(e) => {
-            setTime(e.target.value);
-            if (errors.time) setErrors((p) => ({ ...p, time: undefined }));
-          }}
-          aria-invalid={!!errors.time}
-          className={cn(fieldBase, border(errors.time), "[color-scheme:dark] disabled:opacity-50")}
-        >
-          <option value="">
-            {!date ? "Pick a date first" : slots.length ? "Choose a time" : "No slots — try another day"}
-          </option>
-          {slots.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        {errors.time && <p className="mt-1 text-xs text-flamelt">{errors.time}</p>}
-      </div>
-
-      {/* Party-size stepper */}
-      <div className="sm:col-span-2">
-        <span className="mb-1.5 block text-sm font-semibold text-sand">
-          <span className="inline-flex items-center gap-1.5">
-            <Users width={14} height={14} className="text-gold" /> Party size
-          </span>
-        </span>
-        <div className="inline-flex items-center gap-4 rounded-xl border border-line bg-char px-4 py-2.5">
-          <button
-            type="button"
-            onClick={() => setGuests((g) => Math.max(1, g - 1))}
-            disabled={guests <= 1}
-            aria-label="Fewer guests"
-            className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-line text-cream transition-colors hover:border-gold hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Minus width={16} height={16} />
+      <aside className="ticket lg:sticky lg:top-[calc(var(--rail-h)-2px)]">
+        <div className="ticket-torn px-7 pb-10 pt-9 font-ticket text-lg">
+          <p className="font-display text-6xl">{t("res.ticket", { n: guests })}</p>
+          <div className="mt-5 space-y-1 border-t-2 border-dashed border-coal pt-4" aria-live="polite">
+            <p>{chosen ? fmt(chosen, { weekday: "long", day: "numeric", month: "long" }) : t("res.pickDay")}</p>
+            <p className="text-3xl font-bold tabular-nums">{time || "--:--"}</p>
+            {name.trim() && <p>{name}</p>}
+          </div>
+          <button type="submit" disabled={pending} className="btn-primary mt-6 min-h-14 w-full cursor-pointer px-6 font-sans text-xl font-bold">
+            {pending ? t("co.placing") : t("res.go")}
           </button>
-          <span className="min-w-[3ch] text-center font-display text-2xl text-cream" aria-live="polite">
-            {guests}
-            {guests >= MAX_GUESTS ? "+" : ""}
-          </span>
-          <button
-            type="button"
-            onClick={() => setGuests((g) => Math.min(MAX_GUESTS, g + 1))}
-            disabled={guests >= MAX_GUESTS}
-            aria-label="More guests"
-            className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-line text-cream transition-colors hover:border-gold hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Plus width={16} height={16} />
-          </button>
-          <span className="text-sm text-muted">
-            {guests >= MAX_GUESTS ? "Large party — we'll call to arrange" : "guests"}
-          </span>
         </div>
-      </div>
-
-      <div className="sm:col-span-2">
-        <label htmlFor="r-note" className="mb-1.5 block text-sm font-semibold text-sand">
-          Notes <span className="font-normal text-muted">(optional)</span>
-        </label>
-        <textarea
-          id="r-note"
-          rows={3}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Birthday, allergies, seating preference…"
-          className={cn(fieldBase, border())}
-        />
-      </div>
-
-      <div className="sm:col-span-2">
-        <button
-          type="submit"
-          disabled={pending}
-          className="btn-gold beam inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-bold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {pending ? "Sending…" : "Request Reservation"}
-        </button>
-      </div>
+      </aside>
     </form>
   );
 }

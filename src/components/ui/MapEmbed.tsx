@@ -31,18 +31,18 @@ export default function MapEmbed({ className }: { className?: string }) {
   return (
     <div
       ref={ref}
-      className={`overflow-hidden rounded-3xl border border-line bg-char ${className ?? ""}`}
+      className={`overflow-hidden rounded bg-card ${className ?? ""}`}
     >
       {show ? (
         <iframe
           title="Map of BurgerHouse, Saryan Street, Yerevan"
           src={SITE.contact.mapEmbed}
-          className="h-64 w-full grayscale-[.2]"
+          className="h-80 w-full sepia-[.25]"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         />
       ) : (
-        <div className="grid h-64 w-full place-items-center text-sm text-muted">
+        <div className="grid h-80 w-full place-items-center text-base text-husk">
           Loading map…
         </div>
       )}

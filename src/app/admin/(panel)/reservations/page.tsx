@@ -19,11 +19,11 @@ export default async function ReservationsPage({ searchParams }: SP) {
         detailBase="/admin/reservations"
         empty={<EmptyState title="No reservations yet" hint="Bookings from the /reserve form land here." />}
         columns={[
-          { header: "Ref", cell: (r) => <span className="font-mono text-xs text-sand">{r.ref}</span> },
-          { header: "Name", cell: (r) => <span className="text-cream">{r.name}</span> },
-          { header: "When", cell: (r) => <span className="whitespace-nowrap text-sand">{r.date} · {r.time}</span> },
-          { header: "Guests", cell: (r) => <span className="text-sand">{r.guests}</span> },
-          { header: "Phone", cell: (r) => <span className="whitespace-nowrap text-xs text-muted">{r.phone}</span> },
+          { header: "Ref", cell: (r) => <span className="font-mono text-xs text-bark">{r.ref}</span> },
+          { header: "Name", cell: (r) => <span className="text-coal">{r.name}</span> },
+          { header: "When", cell: (r) => <span className="whitespace-nowrap text-bark">{r.date} · {r.time}</span> },
+          { header: "Guests", cell: (r) => <span className="text-bark">{r.guests}</span> },
+          { header: "Phone", cell: (r) => <span className="whitespace-nowrap text-xs text-husk">{r.phone}</span> },
           {
             header: "Status",
             cell: (r) => <StatusForm model="reservations" id={r.id} current={r.status} statuses={RESERVATION_STATUSES} />,

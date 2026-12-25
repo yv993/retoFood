@@ -1,39 +1,19 @@
-"use client";
-
-import { useState } from "react";
 import { FAQS, type Faq as FaqItem } from "@/lib/site";
-import { cn } from "@/lib/cn";
-import { Plus, Minus } from "@/components/ui/icons";
+import { Plus } from "@/components/ui/icons";
 
+/** Questions as native disclosures: they work with the keyboard and without JavaScript. */
 export default function Faq({ items = FAQS }: { items?: readonly FaqItem[] }) {
-  const [open, setOpen] = useState<number | null>(0);
-
   return (
-    <div className="mx-auto max-w-3xl divide-y divide-line overflow-hidden rounded-3xl border border-line bg-char">
-      {items.map((f, i) => {
-        const isOpen = open === i;
-        return (
-          <div key={f.q}>
-            <h3>
-              <button
-                onClick={() => setOpen(isOpen ? null : i)}
-                aria-expanded={isOpen}
-                className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left"
-              >
-                <span className="font-display text-lg text-cream">{f.q}</span>
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-gold">
-                  {isOpen ? <Minus width={16} height={16} /> : <Plus width={16} height={16} />}
-                </span>
-              </button>
-            </h3>
-            <div className={cn("collapsible", isOpen && "open")}>
-              <div>
-                <p className="px-6 pb-6 text-sand">{f.a}</p>
-              </div>
-            </div>
-          </div>
-        );
-      })}
+    <div className="border-t-2 border-coal">
+      {items.map((f, i) => (
+        <details key={f.q} open={i === 0} className="group border-b-2 border-coal">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 text-xl font-bold [&::-webkit-details-marker]:hidden">
+            {f.q}
+            <Plus width={24} height={24} aria-hidden className="shrink-0 transition-transform duration-200 group-open:rotate-45" />
+          </summary>
+          <p className="max-w-2xl pb-6 text-lg leading-relaxed text-bark">{f.a}</p>
+        </details>
+      ))}
     </div>
   );
 }

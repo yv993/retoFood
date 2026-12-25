@@ -2,6 +2,14 @@
 // Unsplash photo ids that have been downloaded to /public/img/<id>.jpg and are
 // therefore served locally by unsplash() in site.ts.
 export const LOCAL_IMAGE_IDS: readonly string[] = [
+  "1662192511709-e75d67367638",
+  "1678712803863-6cd22f6b9dba",
+  "1758812110694-b3e854de0c21",
+  "1692737348416-0a4fa4cf1523",
+  "1764026614419-2a2797a8b412",
+  "1692737349870-e3bfc704ebf9",
+  "1766232272162-221a7a3dc874",
+  "1658078367143-1a24488f1704",
   "1509042239860-f550ce710b93",
   "1511920170033-f8396924c348",
   "1518013431117-eb1465fa5752",

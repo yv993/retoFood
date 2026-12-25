@@ -25,8 +25,8 @@ export default function AdminNav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors",
-              active ? "bg-gold/10 text-gold" : "text-sand hover:bg-char hover:text-cream",
+              "rounded px-4 py-2.5 text-sm font-semibold transition-colors",
+              active ? "bg-cheese/25 text-tile" : "text-bark hover:bg-card hover:text-coal",
             )}
           >
             {item.label}

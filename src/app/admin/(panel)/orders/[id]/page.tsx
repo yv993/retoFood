@@ -33,13 +33,13 @@ export default async function OrderDetail({ params }: P) {
                 {o.lines.map((l, i) => (
                   <li key={i} className="flex justify-between gap-4">
                     <span>{l.name}{l.qty > 1 ? ` ×${l.qty}` : ""}</span>
-                    <span className="text-gold">{dramFmt(l.price)}</span>
+                    <span className="text-tile">{dramFmt(l.price)}</span>
                   </li>
                 ))}
               </ul>
             </Field>
-            <Field label="Total"><span className="font-display text-lg text-gold">{dramFmt(o.total)}</span></Field>
-            <Field label="Stripe session"><span className="break-all font-mono text-xs text-muted">{o.stripeSessionId ?? "—"}</span></Field>
+            <Field label="Total"><span className="font-display text-lg text-tile">{dramFmt(o.total)}</span></Field>
+            <Field label="Stripe session"><span className="break-all font-mono text-xs text-husk">{o.stripeSessionId ?? "—"}</span></Field>
             <Field label="Note">{o.note ?? "—"}</Field>
             <Field label="Created">{dateTime(o.createdAt)}</Field>
             <Field label="Updated">{dateTime(o.updatedAt)}</Field>
@@ -47,10 +47,10 @@ export default async function OrderDetail({ params }: P) {
         </div>
 
         <aside>
-          <div className="rounded-2xl border border-line bg-char p-6">
-            <h2 className="mb-3 font-display text-lg text-cream">Update status</h2>
+          <div className="rounded-md border border-seam bg-card p-6">
+            <h2 className="mb-3 font-display text-lg text-coal">Update status</h2>
             <StatusForm model="orders" id={o.id} current={o.status} statuses={ORDER_STATUSES} />
-            <p className="mt-3 text-xs text-muted">The customer is emailed on status changes when an address is on file.</p>
+            <p className="mt-3 text-xs text-husk">The customer is emailed on status changes when an address is on file.</p>
           </div>
         </aside>
       </div>

@@ -23,7 +23,7 @@ export default function StatusForm({
         id={`status-${id}`}
         name="status"
         defaultValue={current}
-        className="rounded-lg border border-line bg-char px-2.5 py-1.5 text-sm text-cream capitalize [color-scheme:dark] focus:border-gold focus:outline-none"
+        className="rounded-lg border border-seam bg-card px-2.5 py-1.5 text-sm text-coal capitalize [color-scheme:dark] focus:border-coal focus:outline-none"
       >
         {statuses.map((s) => (
           <option key={s} value={s}>
@@ -33,7 +33,7 @@ export default function StatusForm({
       </select>
       <button
         type="submit"
-        className="cursor-pointer rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-sand transition-colors hover:border-gold hover:text-gold"
+        className="cursor-pointer rounded-lg border border-seam px-3 py-1.5 text-sm font-semibold text-bark transition-colors hover:border-coal hover:text-tile"
       >
         Save
       </button>

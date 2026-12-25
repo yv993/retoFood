@@ -4,6 +4,7 @@ import SafeImage from "@/components/ui/SafeImage";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { unsplash, BLUR, type GALLERY } from "@/lib/site";
+import { useLang } from "@/components/providers/LangProvider";
 import { cn } from "@/lib/cn";
 
 // Lightbox is only needed on click — load it on demand.
@@ -19,80 +20,40 @@ export default function GalleryGrid({
   images: readonly GalleryItem[];
   variant?: "preview" | "full";
 }) {
+  const { t } = useLang();
   const [active, setActive] = useState<number | null>(null);
 
-  // Preview reproduces the original Home gallery's exact bento spans (6 tiles).
-  const previewSpans = [
-    "md:row-span-2",
-    "",
-    "",
-    "md:col-span-2",
-    "",
-    "",
-  ];
-  // Full page: a rhythmic bento across all tiles.
-  const fullSpans = [
-    "md:col-span-2 md:row-span-2",
-    "",
-    "",
-    "md:row-span-2",
-    "md:col-span-2",
-    "",
-    "",
-    "md:col-span-2",
-    "",
-    "",
-  ];
-
-  const spans = variant === "preview" ? previewSpans : fullSpans;
+  // Each photo's share of the wall: the first one leads, the rest keep a brick rhythm.
+  const spans =
+    variant === "preview"
+      ? ["col-span-2 row-span-2", "", "", "", "", ""]
+      : ["col-span-2 row-span-2", "", "", "md:row-span-2", "", "col-span-2", "", "", "col-span-2", "col-span-2"];
 
   return (
     <>
-      <div
-        className={cn(
-          "grid gap-3 sm:gap-4",
-          variant === "preview"
-            ? "grid-cols-2 md:grid-cols-4"
-            : "grid-cols-2 md:auto-rows-[170px] md:grid-cols-4",
-        )}
-      >
+      <div className="grid auto-rows-[42vw] grid-flow-dense grid-cols-2 gap-2.5 md:auto-rows-[clamp(190px,19vw,380px)] md:grid-cols-4 md:gap-4">
         {images.map((img, i) => (
           <button
-            key={img.id + i}
+            key={img.id}
+            type="button"
             onClick={() => setActive(i)}
-            className={cn(
-              "zoom group relative overflow-hidden rounded-2xl border border-line",
-              variant === "preview" ? "" : "h-44 sm:h-52 md:h-auto",
-              spans[i] ?? "",
-            )}
-            aria-label={`Open image: ${img.alt}`}
+            className={cn("zoom relative cursor-pointer overflow-hidden rounded bg-kraft", spans[i])}
+            aria-label={t("gallery.open", { n: img.alt })}
           >
             <SafeImage
-              src={unsplash(img.id, 1100)}
-              alt={img.alt}
-              width={1100}
-              height={900}
-              sizes="(max-width: 768px) 50vw, 25vw"
+              src={unsplash(img.id, 1400)}
+              alt=""
+              fill
+              sizes={spans[i]?.includes("col-span-2") ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 50vw, 25vw"}
               placeholder="blur"
               blurDataURL={BLUR}
-              shimmer
-              className={cn(
-                "h-full w-full object-cover",
-                variant === "preview" && i !== 0 && "h-44 sm:h-52",
-                variant === "preview" && i === 0 && "h-full",
-              )}
+              className="object-cover"
             />
-            <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           </button>
         ))}
       </div>
 
-      <Lightbox
-        images={images}
-        index={active}
-        onClose={() => setActive(null)}
-        onNavigate={setActive}
-      />
+      <Lightbox images={images} index={active} onClose={() => setActive(null)} onNavigate={setActive} />
     </>
   );
 }

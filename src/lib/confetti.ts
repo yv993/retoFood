@@ -3,7 +3,7 @@ export function fireConfetti(count = 36) {
   if (typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const colors = ["#C9A227", "#E3C766", "#B5481F", "#F5EFE6"];
+  const colors = ["#ffc12e", "#12452d", "#a8280f", "#fbf7ee"];
   const container = document.createElement("div");
   container.style.cssText =
     "position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden";

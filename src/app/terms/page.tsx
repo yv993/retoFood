@@ -13,14 +13,13 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <>
-      <PageHeader eyebrow="Legal" title="Terms of Service" subtitle={`Last updated: ${LEGAL.updated}`} />
-      <section className="bg-ink pb-28 sm:pb-32">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+      <PageHeader title="Terms of Service" subtitle={`Last updated: ${LEGAL.updated}`} />
+      <section className="px-4 pb-24 sm:px-8 xl:px-14">
+        <div className="max-w-3xl">
           <Prose>
             <p>
-              By using this website and placing orders you agree to these terms. They are an
-              agreement between you and {LEGAL.entity} (trading as {SITE.name}), {LEGAL.address}.
-              This is a template — have it reviewed by counsel before launch.
+              {SITE.name} is a concept project, not a real restaurant. The rules below show how
+              ordering would work. Nothing you order or book here is cooked, held or charged.
             </p>
             <h2>Orders &amp; payment</h2>
             <ul>
@@ -39,17 +38,6 @@ export default function TermsPage() {
               Please read our <Link href="/allergens">allergen information</Link> and tell staff
               about allergies before ordering. Dishes are prepared in a kitchen that handles
               gluten, dairy, egg, nuts and other allergens.
-            </p>
-            <h2>Intellectual property &amp; liability</h2>
-            <p>
-              All content is owned by {LEGAL.entity}. To the extent permitted by law, our liability
-              is limited to the value of your order. These terms are governed by the laws of
-              Armenia.
-            </p>
-            <h2>Contact</h2>
-            <p>
-              {LEGAL.entity}, {LEGAL.address} (reg. {LEGAL.regNumber}). Questions? Email{" "}
-              <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>.
             </p>
           </Prose>
         </div>

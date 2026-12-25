@@ -11,82 +11,17 @@ export const LANGS: { code: Lang; label: string; name: string }[] = [
   { code: "hy", label: "HY", name: "Հայերեն" },
 ];
 
-type Dict = Record<string, string>;
+import { STRINGS } from "@/lib/strings";
 
-export const STRINGS: Record<Lang, Dict> = {
-  en: {
-    "nav.menu": "Menu",
-    "nav.about": "Our Story",
-    "nav.gallery": "Gallery",
-    "nav.reserve": "Reserve",
-    "nav.catering": "Catering",
-    "nav.gift": "Gift Cards",
-    "nav.contact": "Contact",
-    "nav.home": "Home",
-    "cta.order": "Order Online",
-    "cta.reserve": "Reserve a Table",
-    "cta.book": "Book a Table",
-    "cta.exploreMenu": "Explore the Menu",
-    "cta.add": "Add to order",
-    "cta.review": "Review your order",
-    "cart.title": "Your cart",
-    "cart.empty": "Your cart is empty",
-    "cart.subtotal": "Subtotal",
-    "cart.checkout": "Checkout",
-    "cart.browse": "Browse the menu",
-    "footer.vip": "Join the VIP list",
-    "footer.rights": "All rights reserved.",
-  },
-  ru: {
-    "nav.menu": "Меню",
-    "nav.about": "О нас",
-    "nav.gallery": "Галерея",
-    "nav.reserve": "Бронь",
-    "nav.catering": "Кейтеринг",
-    "nav.gift": "Подарочные карты",
-    "nav.contact": "Контакты",
-    "nav.home": "Главная",
-    "cta.order": "Заказать онлайн",
-    "cta.reserve": "Забронировать стол",
-    "cta.book": "Забронировать стол",
-    "cta.exploreMenu": "Смотреть меню",
-    "cta.add": "В корзину",
-    "cta.review": "Перейти к заказу",
-    "cart.title": "Корзина",
-    "cart.empty": "Корзина пуста",
-    "cart.subtotal": "Подытог",
-    "cart.checkout": "Оформить заказ",
-    "cart.browse": "Открыть меню",
-    "footer.vip": "Вступить в VIP-клуб",
-    "footer.rights": "Все права защищены.",
-  },
-  hy: {
-    "nav.menu": "Մենյու",
-    "nav.about": "Մեր պատմությունը",
-    "nav.gallery": "Պատկերասրահ",
-    "nav.reserve": "Ամրագրել",
-    "nav.catering": "Քեյթրինգ",
-    "nav.gift": "Նվեր քարտեր",
-    "nav.contact": "Կապ",
-    "nav.home": "Գլխավոր",
-    "cta.order": "Պատվիրել",
-    "cta.reserve": "Ամրագրել սեղան",
-    "cta.book": "Ամրագրել սեղան",
-    "cta.exploreMenu": "Դիտել մենյուն",
-    "cta.add": "Ավելացնել պատվերին",
-    "cta.review": "Դիտել պատվերը",
-    "cart.title": "Զամբյուղ",
-    "cart.empty": "Զամբյուղը դատարկ է",
-    "cart.subtotal": "Ընդամենը",
-    "cart.checkout": "Ձևակերպել պատվերը",
-    "cart.browse": "Բացել մենյուն",
-    "footer.vip": "Միանալ VIP ցանկին",
-    "footer.rights": "Բոլոր իրավունքները պաշտպանված են։",
-  },
-};
-
-export function translate(lang: Lang, key: string): string {
-  return STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key;
+/** Look a key up; {name} slots are filled from vars. */
+export function translate(
+  lang: Lang,
+  key: string,
+  vars?: Record<string, string | number>,
+): string {
+  let out = STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key;
+  if (vars) for (const k in vars) out = out.replace(`{${k}}`, String(vars[k]));
+  return out;
 }
 
 /* ---- tiny external store ---- */

@@ -20,11 +20,11 @@ export default async function OrdersPage({ searchParams }: SP) {
         detailBase="/admin/orders"
         empty={<EmptyState title="No orders yet" hint="Paid orders appear here once Stripe is live and a checkout completes." />}
         columns={[
-          { header: "Ref", cell: (o) => <span className="font-mono text-xs text-sand">{o.ref}</span> },
-          { header: "Customer", cell: (o) => <span className="text-cream">{o.customerName ?? "—"}</span> },
-          { header: "Total", cell: (o) => <span className="font-semibold text-gold">{dramFmt(o.total)}</span> },
-          { header: "Fulfil", cell: (o) => <span className="capitalize text-sand">{o.fulfillment}</span> },
-          { header: "Created", cell: (o) => <span className="whitespace-nowrap text-xs text-muted">{dateTime(o.createdAt)}</span> },
+          { header: "Ref", cell: (o) => <span className="font-mono text-xs text-bark">{o.ref}</span> },
+          { header: "Customer", cell: (o) => <span className="text-coal">{o.customerName ?? "—"}</span> },
+          { header: "Total", cell: (o) => <span className="font-semibold text-tile">{dramFmt(o.total)}</span> },
+          { header: "Fulfil", cell: (o) => <span className="capitalize text-bark">{o.fulfillment}</span> },
+          { header: "Created", cell: (o) => <span className="whitespace-nowrap text-xs text-husk">{dateTime(o.createdAt)}</span> },
           {
             header: "Status",
             cell: (o) => <StatusForm model="orders" id={o.id} current={o.status} statuses={ORDER_STATUSES} />,

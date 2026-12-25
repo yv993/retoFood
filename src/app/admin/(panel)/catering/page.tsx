@@ -20,12 +20,12 @@ export default async function CateringPage({ searchParams }: SP) {
         detailBase="/admin/catering"
         empty={<EmptyState title="No catering inquiries yet" hint="Submissions from /catering appear here." />}
         columns={[
-          { header: "Ref", cell: (c) => <span className="font-mono text-xs text-sand">{c.ref}</span> },
-          { header: "Name", cell: (c) => <span className="text-cream">{c.name}</span> },
-          { header: "Event", cell: (c) => <span className="text-sand">{c.eventType}</span> },
-          { header: "Guests", cell: (c) => <span className="text-sand">{c.guests}</span> },
-          { header: "Est.", cell: (c) => <span className="text-gold">{c.estimate ? dramFmt(c.estimate) : "—"}</span> },
-          { header: "Date", cell: (c) => <span className="whitespace-nowrap text-xs text-muted">{c.date ? dateShort(c.date) : "—"}</span> },
+          { header: "Ref", cell: (c) => <span className="font-mono text-xs text-bark">{c.ref}</span> },
+          { header: "Name", cell: (c) => <span className="text-coal">{c.name}</span> },
+          { header: "Event", cell: (c) => <span className="text-bark">{c.eventType}</span> },
+          { header: "Guests", cell: (c) => <span className="text-bark">{c.guests}</span> },
+          { header: "Est.", cell: (c) => <span className="text-tile">{c.estimate ? dramFmt(c.estimate) : "—"}</span> },
+          { header: "Date", cell: (c) => <span className="whitespace-nowrap text-xs text-husk">{c.date ? dateShort(c.date) : "—"}</span> },
           {
             header: "Status",
             cell: (c) => <StatusForm model="catering" id={c.id} current={c.status} statuses={INQUIRY_STATUSES} />,

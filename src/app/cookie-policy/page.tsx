@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/ui/PageHeader";
 import Prose from "@/components/ui/Prose";
-import { SITE, LEGAL } from "@/lib/site";
+import { LEGAL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default function CookiePolicyPage() {
   return (
     <>
-      <PageHeader eyebrow="Legal" title="Cookie Policy" subtitle={`Last updated: ${LEGAL.updated}`} />
-      <section className="bg-ink pb-28 sm:pb-32">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+      <PageHeader title="Cookie Policy" subtitle={`Last updated: ${LEGAL.updated}`} />
+      <section className="px-4 pb-24 sm:px-8 xl:px-14">
+        <div className="max-w-3xl">
           <Prose>
             <p>
               We keep cookies to a minimum. Here&rsquo;s exactly what we use and how to control
@@ -36,11 +36,6 @@ export default function CookiePolicyPage() {
               Use the cookie banner to accept or decline. To change your mind, clear this
               site&rsquo;s storage in your browser settings and reload — the banner will appear
               again.
-            </p>
-            <h2>Contact</h2>
-            <p>
-              {LEGAL.entity} (trading as {SITE.name}) —{" "}
-              <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
             </p>
           </Prose>
         </div>

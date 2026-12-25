@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ALL_ITEMS,
-  getMenuItemBySlug,
-  unsplash,
-  BLUR,
-  dram,
-  itemRating,
-} from "@/lib/site";
-import { Reveal } from "@/components/motion/primitives";
+import { ALL_ITEMS, getMenuItemBySlug, isCutout, unsplash, BLUR, dram } from "@/lib/site";
+import { T } from "@/components/providers/LangProvider";
+import DishShelf, { ShelfDish } from "@/components/ui/DishShelf";
+import OpenBurger from "@/components/ui/OpenBurger";
 import SafeImage from "@/components/ui/SafeImage";
-import SpotlightCard from "@/components/ui/SpotlightCard";
 import DietBadge from "@/components/ui/DietBadge";
 import SpiceLevel from "@/components/ui/SpiceLevel";
 import ItemOrderPanel from "@/components/ui/ItemOrderPanel";
-import { Star, Clock, ChevronLeft, ArrowRight, Check } from "@/components/ui/icons";
+import { ChevronLeft } from "@/components/ui/icons";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -31,7 +25,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const found = getMenuItemBySlug(slug);
   if (!found) return { title: "Item not found" };
   const { item } = found;
-  const description = item.desc ?? `${item.name} — flame-grilled at BurgerHouse, Yerevan.`;
+  const description = item.desc ?? `${item.name}, BurgerHouse, Yerevan.`;
   const og = unsplash(item.img, 1200);
   return {
     title: item.name,
@@ -51,183 +45,109 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-function Chip({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ink px-3 py-1.5 text-sm text-sand">
-      {children}
-    </span>
-  );
-}
-
 export default async function ItemPage({ params }: Params) {
   const { slug } = await params;
   const found = getMenuItemBySlug(slug);
   if (!found) notFound();
   const { item, category } = found;
-  const rating = itemRating(item.slug);
+  const underLamp = isCutout(item.img);
   const related = ALL_ITEMS.filter(
     (f) => f.category.id === category.id && f.item.slug !== item.slug,
-  ).slice(0, 3);
+  ).slice(0, 4);
 
   return (
-    <article className="bg-ink">
-      {/* Hero image */}
-      <section
-        data-detail-hero
-        className="relative h-[42vh] min-h-[320px] w-full overflow-hidden sm:h-[54vh]"
-      >
-        <SafeImage
-          src={unsplash(item.img, 1600)}
-          alt={item.name}
-          fill
-          priority
-          sizes="100vw"
-          placeholder="blur"
-          blurDataURL={BLUR}
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/20" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/60 to-transparent" />
-        <div className="absolute inset-x-0 top-0 pt-24 sm:pt-28">
-          <div className="mx-auto max-w-3xl px-4 sm:px-6">
-            <Link
-              href="/menu"
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-char/70 px-4 py-2 text-sm text-cream backdrop-blur transition-colors hover:border-gold hover:text-gold"
-            >
-              <ChevronLeft width={16} height={16} /> Back to menu
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Detail card */}
-      <div className="relative z-10 mx-auto -mt-20 max-w-3xl px-4 pb-40 sm:px-6 md:pb-28">
-        <div className="rounded-3xl border border-line bg-char p-7 sm:p-9">
-          <p className="eyebrow text-gold">{category.title}</p>
-          <h1 className="mt-2 font-display text-5xl font-bold tracking-tightish text-cream sm:text-6xl">
-            {item.name}
-          </h1>
-
-          {item.tags && item.tags.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {item.tags.map((t) => (
-                <DietBadge key={t} tag={t} />
-              ))}
+    <article>
+      <div className="dish">
+        {underLamp ? (
+          <div data-detail-hero className="dish-pic pass">
+            <div className="pass-stage">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/pass/pass-wide.webp" alt="" className="pass-bg" fetchPriority="high" />
+              <div className="pass-dish">
+                {item.img.startsWith("layers/") ? (
+                  <OpenBurger img={item.img} className="aspect-[3/2] w-full" />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img data-dish src={unsplash(item.img)} alt={item.name} fetchPriority="high" className="w-full" />
+                )}
+                <span className="steam" aria-hidden><i /><i /><i /></span>
+              </div>
             </div>
-          )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/pass/lamp.webp" alt="" className="pass-lamp" />
+            <div className="pass-cone" aria-hidden />
+          </div>
+        ) : (
+          <div data-detail-hero className="dish-pic bg-kraft">
+            <SafeImage
+              data-dish
+              src={unsplash(item.img, 1600)}
+              alt={item.name}
+              fill
+              priority
+              sizes="(max-width: 1023px) 100vw, 58vw"
+              placeholder="blur"
+              blurDataURL={BLUR}
+              className="object-cover"
+            />
+          </div>
+        )}
 
-          {/* Meta chips */}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <span className="font-display text-3xl text-gold">{dram(item.price)}</span>
-            <Chip>
-              <Star width={14} height={14} className="text-gold" /> {rating.toFixed(1)}
-            </Chip>
-            {item.prepTime && (
-              <Chip>
-                <Clock width={14} height={14} className="text-gold" /> {item.prepTime}
-              </Chip>
-            )}
-            {typeof item.spice === "number" && (
-              <Chip>
-                <SpiceLevel level={item.spice} />
-              </Chip>
-            )}
-            {item.calories != null && (
-              <Chip>
-                <span className="font-semibold text-cream">{item.calories}</span> kcal
-              </Chip>
-            )}
+        <div className="px-4 pb-14 pt-6 sm:px-10 lg:py-10 xl:px-14">
+          <Link href={`/menu#${category.id}`} className="inline-flex min-h-11 items-center gap-1.5 text-lg font-semibold hover:underline">
+            <ChevronLeft width={20} height={20} /> <T k="item.back" />
+          </Link>
+          <h1 lang="en" className="mt-2 font-display text-[clamp(3.6rem,7vw,7.6rem)] leading-[.84]">{item.name}</h1>
+          <p className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-1 font-ticket text-[16px]">
+            <span className="text-3xl font-bold">{dram(item.price)}</span>
+            {item.prepTime && <span><T k="item.min" vars={{ n: item.prepTime.replace(/\s*min$/, "") }} /></span>}
+            {item.calories != null && <span><T k="item.kcal" vars={{ n: item.calories }} /></span>}
+          </p>
+          {item.desc && <p className="mt-4 max-w-xl text-xl leading-snug text-bark">{item.desc}</p>}
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[17px] font-semibold text-tile">
+            {item.tags?.map((tag) => <DietBadge key={tag} tag={tag} />)}
+            {!!item.spice && <SpiceLevel level={item.spice} />}
           </div>
 
-          {item.desc && (
-            <p className="mt-6 leading-relaxed text-sand">{item.desc}</p>
+          {item.ingredients && item.ingredients.length > 1 && (
+            <>
+              <h2 className="mt-8 font-display text-4xl"><T k="item.inside" /></h2>
+              <p className="mt-2 max-w-xl text-lg leading-relaxed text-bark">{item.ingredients.join(", ")}.</p>
+            </>
           )}
+          <p className="mt-3 text-lg text-bark">
+            {item.allergens?.length ? (
+              <><strong className="text-coal"><T k="item.contains" />:</strong> {item.allergens.join(", ")}.</>
+            ) : (
+              <T k="item.noAllergens" />
+            )}
+          </p>
 
-          {/* Ingredients */}
-          {item.ingredients && item.ingredients.length > 0 && (
-            <div className="mt-8">
-              <h2 className="font-display text-2xl text-cream">Ingredients</h2>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {item.ingredients.map((ing) => (
-                  <li
-                    key={ing}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ink px-3 py-1.5 text-sm text-sand"
-                  >
-                    <Check width={13} height={13} className="text-gold" />
-                    {ing}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Allergens / dietary */}
-          <div className="mt-6 rounded-2xl border border-line bg-ink p-4 text-sm">
-            <span className="font-semibold text-cream">Allergens &amp; dietary: </span>
-            <span className="text-muted">
-              {item.allergens && item.allergens.length > 0
-                ? `Contains ${item.allergens.join(", ")}.`
-                : "No major allergens."}
-              {item.tags && item.tags.length > 0 && ` ${item.tags.join(" · ")}.`}
-            </span>
-          </div>
-
-          {/* Customize + CTA */}
           <ItemOrderPanel item={item} />
         </div>
       </div>
 
-      {/* You might also like */}
       {related.length > 0 && (
-        <section className="border-t border-line bg-char py-20 sm:py-24">
-          <div className="mx-auto max-w-content px-4 sm:px-6">
-            <Reveal className="mb-10 text-center">
-              <p className="eyebrow text-gold">More to love</p>
-              <h2 className="mt-3 font-display text-3xl font-bold tracking-tightish text-cream sm:text-4xl">
-                You might also like
-              </h2>
-            </Reveal>
-            <div className="grid gap-5 sm:grid-cols-3">
-              {related.map(({ item: r }) => (
-                <Link
-                  key={r.slug}
-                  href={`/menu/${r.slug}`}
-                  className="card-lift group block rounded-2xl"
-                >
-                  <SpotlightCard className="flex h-full flex-col rounded-2xl border border-line bg-ink">
-                    <div className="zoom relative aspect-[4/3] overflow-hidden rounded-t-2xl">
-                      <SafeImage
-                        src={unsplash(r.img, 700)}
-                        alt={r.name}
-                        fill
-                        loading="lazy"
-                        sizes="(max-width: 640px) 100vw, 33vw"
-                        placeholder="blur"
-                        blurDataURL={BLUR}
-                        shimmer
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="relative z-0 flex items-baseline justify-between gap-2 p-5">
-                      <h3 className="font-display text-lg text-cream group-hover:text-gold">
-                        {r.name}
-                      </h3>
-                      <span className="whitespace-nowrap font-display text-gold">
-                        {dram(r.price)}
-                      </span>
-                    </div>
-                  </SpotlightCard>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-10 text-center">
-              <Link
-                href="/menu"
-                className="navlink inline-flex items-center gap-2 text-sm font-semibold text-goldlt hover:text-gold"
-              >
-                Back to the full menu <ArrowRight width={16} height={16} />
-              </Link>
-            </div>
+        <section className={isCutout(related[0].item.img) ? "tile-wall text-milk" : "px-4 py-14 sm:px-8 xl:px-14"}>
+          <h2 className={`font-display text-6xl sm:text-7xl ${isCutout(related[0].item.img) ? "px-4 pt-14 sm:px-8 xl:px-14" : ""}`}>
+            <T k="item.also" />
+          </h2>
+          <div className="mt-6">
+            {isCutout(related[0].item.img) ? (
+              <DishShelf>{related.map(({ item: r }) => <ShelfDish key={r.slug} item={r} />)}</DishShelf>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {related.map(({ item: r }) => (
+                  <Link key={r.slug} href={`/menu/${r.slug}`} className="zoom group">
+                    <span className="relative block aspect-[4/3] overflow-hidden rounded bg-kraft">
+                      <SafeImage src={unsplash(r.img, 700)} alt="" fill sizes="(max-width: 1023px) 50vw, 25vw" placeholder="blur" blurDataURL={BLUR} className="object-cover" />
+                    </span>
+                    <span lang="en" className="mt-2.5 block font-display text-3xl leading-none group-hover:underline">{r.name}</span>
+                    <span className="mt-1 block font-ticket text-[15px]">{dram(r.price)}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}

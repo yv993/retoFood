@@ -10,103 +10,75 @@ import LangSwitcher from "@/components/ui/LangSwitcher";
 import CartButton from "@/components/cart/CartButton";
 import { useLang } from "@/components/providers/LangProvider";
 
+/** Dark green header with the steel ticket rail running under it. */
 export default function Navbar() {
   const pathname = usePathname();
   const { t } = useLang();
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-(--z-navbar)">
-      <div
-        className={cn(
-          "mx-auto mt-3 flex max-w-content items-center justify-between rounded-full border px-4 py-3 transition-all duration-300 sm:px-6",
-          scrolled
-            ? "border-line bg-char/85 shadow-lg shadow-black/30 backdrop-blur"
-            : "border-transparent",
-        )}
-      >
-        <Link
-          href="/"
-          className="font-display text-xl font-bold tracking-tightish text-cream sm:text-2xl"
-        >
-          Burger<span className="text-flame">House</span>
-        </Link>
+    <header className="fixed inset-x-0 top-0 z-(--z-navbar) text-milk">
+      <div className="relative bg-tiledk">
+        <div className="flex h-[calc(var(--rail-h)-10px)] items-center gap-3 px-4 sm:gap-8 sm:px-8 xl:px-14">
+          <Link href="/" lang="en" className="flex min-h-11 items-center font-display text-[clamp(1.75rem,9.2vw,2.3rem)] leading-none sm:text-[2.6rem]">
+            BurgerHouse
+          </Link>
 
-        <nav
-          className="hidden items-center gap-6 text-sm font-medium text-sand xl:flex"
-          aria-label="Primary"
-        >
-          {NAV_LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              data-active={isActive(l.href)}
-              className="navlink hover:text-cream"
-            >
-              {t(l.key)}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <CartButton withId />
-          <LangSwitcher />
-
-          <button
-            onClick={() => setOpen((v) => !v)}
-            className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-line text-cream xl:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-          >
-            {open ? <CloseIcon width={22} height={22} /> : <MenuIcon width={22} height={22} />}
-          </button>
-        </div>
-      </div>
-
-      <div
-        id="mobile-menu"
-        aria-hidden={!open}
-        className={cn("nav-mobile mx-3 mt-2 xl:hidden", open && "open")}
-      >
-        <div>
-          <nav
-            className="flex flex-col rounded-2xl border border-line bg-char/95 p-2 text-base backdrop-blur"
-            aria-label="Mobile"
-          >
+          <nav className="hidden items-center gap-7 text-[17px] font-semibold xl:flex" aria-label="Primary">
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
-                tabIndex={open ? 0 : -1}
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-4 py-3 text-sand hover:bg-panel hover:text-cream"
+                data-active={pathname.startsWith(l.href)}
+                aria-current={pathname.startsWith(l.href) ? "page" : undefined}
+                className="navlink flex min-h-11 min-w-11 items-center"
               >
                 {t(l.key)}
               </Link>
             ))}
-            <Link
-              href="/reserve"
-              tabIndex={open ? 0 : -1}
-              onClick={() => setOpen(false)}
-              className="btn-gold mt-1 rounded-xl px-4 py-3 text-center font-bold"
-            >
-              {t("cta.reserve")}
-            </Link>
           </nav>
+
+          <div className="ml-auto flex h-full items-center gap-1.5 sm:gap-4">
+            <LangSwitcher className="max-sm:hidden" />
+            <CartButton withId />
+            <button
+              onClick={() => setOpen((v) => !v)}
+              className="grid h-11 w-11 cursor-pointer place-items-center rounded xl:hidden"
+              aria-label={t(open ? "nav.close" : "nav.open")}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+            >
+              {open ? <CloseIcon width={26} height={26} /> : <MenuIcon width={26} height={26} />}
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-menu" inert={!open} className={cn("nav-mobile xl:hidden", open && "open")}>
+          <div>
+            <nav className="flex flex-col px-4 pb-5 pt-1 sm:px-8" aria-label="Mobile">
+              {[...NAV_LINKS, { href: "/contact", key: "nav.contact" }].map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-13 items-center border-b border-milk/15 font-display text-4xl leading-none"
+                >
+                  {t(l.key)}
+                </Link>
+              ))}
+              <LangSwitcher className="mt-3 sm:hidden [&>button]:min-w-16" />
+            </nav>
+          </div>
         </div>
       </div>
+      <div className="rail-bar" aria-hidden />
     </header>
   );
 }

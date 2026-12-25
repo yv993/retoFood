@@ -24,19 +24,19 @@ export default async function GiftCardDetail({ params }: P) {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <DetailCard>
-            <Field label="Amount"><span className="font-display text-lg text-gold">{dramFmt(g.amount)}</span></Field>
+            <Field label="Amount"><span className="font-display text-lg text-tile">{dramFmt(g.amount)}</span></Field>
             <Field label="Buyer email">{g.buyerEmail ?? "—"}</Field>
             <Field label="Recipient email">{g.recipientEmail ?? "—"}</Field>
             <Field label="Message">{g.message ?? "—"}</Field>
             <Field label="Code"><span className="font-mono">{g.code ?? "—"}</span></Field>
-            <Field label="Stripe session"><span className="break-all font-mono text-xs text-muted">{g.stripeSessionId ?? "—"}</span></Field>
+            <Field label="Stripe session"><span className="break-all font-mono text-xs text-husk">{g.stripeSessionId ?? "—"}</span></Field>
             <Field label="Created">{dateTime(g.createdAt)}</Field>
             <Field label="Updated">{dateTime(g.updatedAt)}</Field>
           </DetailCard>
         </div>
         <aside>
-          <div className="rounded-2xl border border-line bg-char p-6">
-            <h2 className="mb-3 font-display text-lg text-cream">Update status</h2>
+          <div className="rounded-md border border-seam bg-card p-6">
+            <h2 className="mb-3 font-display text-lg text-coal">Update status</h2>
             <StatusForm model="gift-cards" id={g.id} current={g.status} statuses={GIFTCARD_STATUSES} />
           </div>
         </aside>

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight } from "@/components/ui/icons";
+import { useLang } from "@/components/providers/LangProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { subscribeNewsletter } from "@/lib/actions";
 
 /** VIP-list email capture — submits to a server action + success toast. */
 export default function Newsletter() {
   const { toast } = useToast();
+  const { t } = useLang();
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState(""); // honeypot
   const [done, setDone] = useState(false);
@@ -29,7 +30,7 @@ export default function Newsletter() {
     if (res.ok) {
       setDone(true);
       setEmail("");
-      toast({ title: "You're on the VIP list 🎉", desc: "Watch your inbox for specials & secret drops." });
+      toast({ title: "You're on the list", desc: "The next specials will come by email." });
       window.setTimeout(() => setDone(false), 5000);
     } else {
       setError(res.error);
@@ -39,12 +40,12 @@ export default function Newsletter() {
 
   if (done) {
     return (
-      <div className="rounded-xl border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-goldlt">
-        You&rsquo;re on the list — watch your inbox for first dibs on specials.{" "}
+      <div className="text-lg">
+        You&rsquo;re on the list. The next specials will come by email.{" "}
         <button
           type="button"
           onClick={() => setDone(false)}
-          className="cursor-pointer font-semibold text-gold underline-offset-2 hover:underline"
+          className="cursor-pointer font-semibold underline underline-offset-4"
         >
           Subscribe again
         </button>
@@ -64,10 +65,10 @@ export default function Newsletter() {
         className="hidden"
         aria-hidden
       />
-      <label htmlFor="vip-email" className="mb-2 block text-sm font-semibold text-sand">
-        Join the VIP list
+      <label htmlFor="vip-email" className="mb-3 block font-display text-3xl">
+        {t("news.label")}
       </label>
-      <div className="flex items-stretch gap-2">
+      <div className="flex flex-wrap items-stretch gap-2">
         <input
           id="vip-email"
           type="email"
@@ -75,23 +76,20 @@ export default function Newsletter() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@email.com"
-          className="min-w-0 flex-1 rounded-full border border-line bg-char px-4 py-3 text-sm text-cream placeholder-muted focus:border-gold focus:outline-none"
+          className="h-12 w-0 min-w-40 flex-1 rounded bg-card px-4 text-base text-coal placeholder-husk"
         />
         <button
           type="submit"
-          aria-label="Subscribe"
           disabled={pending}
-          className="btn-gold grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full transition-all duration-200 disabled:opacity-70"
+          className="btn-primary inline-flex h-12 shrink-0 cursor-pointer items-center gap-2 px-5 text-base font-bold disabled:opacity-70"
         >
-          <ArrowRight width={18} height={18} />
+          {t("news.go")}
         </button>
       </div>
       {error ? (
-        <p className="mt-2 text-xs text-flamelt">{error}</p>
+        <p className="mt-2 text-base font-semibold text-cheese">{error}</p>
       ) : (
-        <p className="mt-2 text-xs text-muted">
-          Specials, secret menu drops, no spam.
-        </p>
+        <p className="mt-2 text-base opacity-80">{t("news.hint")}</p>
       )}
     </form>
   );

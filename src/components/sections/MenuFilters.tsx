@@ -1,74 +1,73 @@
+"use client";
+
 import type { DietTag } from "@/lib/site";
+import { useLang } from "@/components/providers/LangProvider";
+import { Flame, Leaf, Search } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
-const DIET_FILTERS: DietTag[] = ["Veg", "Spicy", "Halal"];
+const DIETS = [
+  { tag: "Veg", key: "menu.veg", Icon: Leaf },
+  { tag: "Spicy", key: "menu.spicy", Icon: Flame },
+] as const;
 
-/** Presentational category tabs + dietary filters (used inline on desktop and in the mobile sheet). */
+/** Courses stay under the header while you scroll; on a phone the diet row scrolls away. */
 export default function MenuFilters({
   tabs,
   cat,
   setCat,
   diet,
   toggleDiet,
-  clearDiet,
-  align = "center",
+  q,
+  setQ,
 }: {
-  tabs: { id: string; title: string }[];
+  tabs: string[];
   cat: string;
   setCat: (id: string) => void;
   diet: DietTag[];
   toggleDiet: (t: DietTag) => void;
-  clearDiet: () => void;
-  align?: "center" | "start";
+  q: string;
+  setQ: (v: string) => void;
 }) {
-  const justify = align === "center" ? "justify-center" : "justify-start";
+  const { t } = useLang();
   return (
-    <div>
-      <div className={cn("mb-5 flex flex-wrap gap-2", justify)} role="tablist" aria-label="Menu categories">
-        {tabs.map((t) => (
+    <>
+      <div className="flex flex-wrap items-center gap-2.5 px-4 pb-4 sm:px-8 xl:px-14">
+        <label className="flex min-h-12 w-full items-center gap-2 rounded bg-card px-3.5 ring-1 ring-husk focus-within:ring-2 focus-within:ring-coal sm:w-80">
+          <Search width={20} height={20} aria-hidden />
+          <span className="sr-only">{t("menu.search")}</span>
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("menu.search")}
+            className="w-full bg-transparent py-2 text-lg outline-none placeholder:text-husk"
+          />
+        </label>
+        {DIETS.map(({ tag, key, Icon }) => (
           <button
-            key={t.id}
-            role="tab"
-            aria-selected={cat === t.id}
-            onClick={() => setCat(t.id)}
-            className={cn(
-              "cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-200",
-              cat === t.id
-                ? "border-gold bg-gold/15 text-gold"
-                : "border-line text-sand hover:border-gold/50 hover:text-cream",
-            )}
+            key={tag}
+            type="button"
+            aria-pressed={diet.includes(tag)}
+            onClick={() => toggleDiet(tag)}
+            className={cn("inline-flex min-h-12 cursor-pointer items-center gap-2 rounded px-4 text-lg font-semibold", diet.includes(tag) ? "bg-coal text-card" : "bg-card ring-1 ring-husk hover:ring-2 hover:ring-coal")}
           >
-            {t.title}
+            <Icon width={18} height={18} aria-hidden /> {t(key)}
           </button>
         ))}
       </div>
-
-      <div className={cn("flex flex-wrap items-center gap-2", justify)}>
-        <span className="text-xs uppercase tracking-widest text-muted">Filter:</span>
-        {DIET_FILTERS.map((t) => (
+      <div role="group" aria-label={t("menu.filters")} className="menu-tabs">
+        {tabs.map((id) => (
           <button
-            key={t}
-            aria-pressed={diet.includes(t)}
-            onClick={() => toggleDiet(t)}
-            className={cn(
-              "cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-200",
-              diet.includes(t)
-                ? "border-gold bg-gold/15 text-gold"
-                : "border-line text-muted hover:text-cream",
-            )}
+            key={id}
+            type="button"
+            aria-pressed={cat === id}
+            onClick={() => setCat(id)}
+            className={cn("min-h-12 shrink-0 cursor-pointer rounded px-4 text-lg font-bold", cat === id ? "bg-cheese" : "hover:bg-card")}
           >
-            {t}
+            {t(`cat.${id}`)}
           </button>
         ))}
-        {diet.length > 0 && (
-          <button
-            onClick={clearDiet}
-            className="cursor-pointer text-xs text-muted underline-offset-4 hover:text-gold hover:underline"
-          >
-            Clear
-          </button>
-        )}
       </div>
-    </div>
+    </>
   );
 }

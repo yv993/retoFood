@@ -36,10 +36,10 @@ export default async function ReservationDetail({ params }: P) {
           </DetailCard>
         </div>
         <aside>
-          <div className="rounded-2xl border border-line bg-char p-6">
-            <h2 className="mb-3 font-display text-lg text-cream">Update status</h2>
+          <div className="rounded-md border border-seam bg-card p-6">
+            <h2 className="mb-3 font-display text-lg text-coal">Update status</h2>
             <StatusForm model="reservations" id={r.id} current={r.status} statuses={RESERVATION_STATUSES} />
-            <p className="mt-3 text-xs text-muted">Confirming or cancelling emails the guest when an address is on file.</p>
+            <p className="mt-3 text-xs text-husk">Confirming or cancelling emails the guest when an address is on file.</p>
           </div>
         </aside>
       </div>

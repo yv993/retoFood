@@ -1,45 +1,53 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Karla } from "next/font/google";
+import {
+  Martian_Mono,
+  Sofia_Sans,
+  Sofia_Sans_Extra_Condensed,
+} from "next/font/google";
 import "./globals.css";
 
-import { SITE, unsplash, IMAGES, RATING, HOURS_TABLE } from "@/lib/site";
+import { SITE, HOURS_TABLE } from "@/lib/site";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Navbar from "@/components/chrome/Navbar";
 import Footer from "@/components/chrome/Footer";
-import Preloader from "@/components/chrome/Preloader";
-import ScrollProgress from "@/components/chrome/ScrollProgress";
-import Cursor from "@/components/chrome/Cursor";
 import MobileActionBar from "@/components/chrome/MobileActionBar";
 import HappyHourBanner from "@/components/ui/HappyHourBanner";
 import ToastProvider from "@/components/ui/ToastProvider";
-import LangProvider from "@/components/providers/LangProvider";
+import LangProvider, { T } from "@/components/providers/LangProvider";
 import CartProvider from "@/lib/cart";
 import CartDrawer from "@/components/cart/CartDrawer";
 import CookieConsent from "@/components/chrome/CookieConsent";
 
-// Only the weights/styles actually used on the site (keeps the font payload lean).
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
+// Painted-sign capitals for titles, a plain sans for reading, a till-printer
+// mono for tickets. Armenian letters come from Noto (globals.css): next/font adds an
+// Arial stand-in to each family, and Arial has Armenian letters of its own.
+const cond = Sofia_Sans_Extra_Condensed({
+  subsets: ["latin", "cyrillic"],
+  weight: ["900"],
+  variable: "--font-cond",
   display: "swap",
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
 });
-
-const karla = Karla({
-  subsets: ["latin"],
-  variable: "--font-karla",
+const body = Sofia_Sans({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-body",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
-  // Body font — don't preload so it doesn't compete with the LCP hero image.
+});
+const mono = Martian_Mono({
+  subsets: ["latin", "cyrillic"],
+  axes: ["wdth"],
+  variable: "--font-mono-pass",
+  display: "swap",
   preload: false,
 });
+
+const TITLE = "BurgerHouse · Smash burgers in Yerevan (concept)";
+const OG = { url: "/og.jpg", width: 1200, height: 630, alt: "A double cheeseburger under a copper heat lamp" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "BurgerHouse · Gourmet Burgers · Yerevan",
-    template: "%s · BurgerHouse Yerevan",
+    default: TITLE,
+    template: "%s · BurgerHouse",
   },
   description: SITE.description,
   applicationName: SITE.name,
@@ -47,7 +55,7 @@ export const metadata: Metadata = {
     "burger",
     "Yerevan",
     "Armenia",
-    "gourmet burger",
+    "smash burger",
     "restaurant",
     "Saryan Street",
     "Angus beef",
@@ -59,29 +67,22 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE.url,
     siteName: SITE.name,
-    title: "BurgerHouse · Gourmet Burgers · Yerevan",
+    title: TITLE,
     description: SITE.description,
-    images: [
-      {
-        url: unsplash(IMAGES.hero, 1200),
-        width: 1200,
-        height: 630,
-        alt: "BurgerHouse — flame-grilled gourmet cheeseburger",
-      },
-    ],
+    images: [OG],
   },
   twitter: {
     card: "summary_large_image",
-    title: "BurgerHouse · Gourmet Burgers · Yerevan",
+    title: TITLE,
     description: SITE.description,
-    images: [unsplash(IMAGES.hero, 1200)],
+    images: [OG.url],
   },
   icons: { icon: "/favicon.ico", apple: "/icon.svg" },
 };
 
 export const viewport: Viewport = {
   themeColor: SITE.themeColor,
-  colorScheme: "dark",
+  colorScheme: "light",
 };
 
 function JsonLd() {
@@ -91,8 +92,8 @@ function JsonLd() {
     name: SITE.name,
     description: SITE.description,
     url: SITE.url,
-    image: unsplash(IMAGES.hero, 1600),
-    servesCuisine: ["Burgers", "American", "Gourmet"],
+    image: `${SITE.url}/og.jpg`,
+    servesCuisine: ["Burgers", "American"],
     priceRange: "֏֏",
     telephone: SITE.contact.phoneDisplay,
     address: {
@@ -106,12 +107,6 @@ function JsonLd() {
       "@type": "GeoCoordinates",
       latitude: SITE.contact.geo.lat,
       longitude: SITE.contact.geo.lng,
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: RATING.value,
-      reviewCount: RATING.count,
-      bestRating: 5,
     },
     openingHoursSpecification: HOURS_TABLE.map((h) => ({
       "@type": "OpeningHoursSpecification",
@@ -134,33 +129,28 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${playfair.variable} ${karla.variable}`}>
+    <html lang="en" className={`${cond.variable} ${body.variable} ${mono.variable}`}>
       <head>
         {/* No-JS safety net: scroll-reveal elements start hidden and are shown by the
             IntersectionObserver. If scripts never run, reveal them so nothing is stranded. */}
         <noscript>
           {/* eslint-disable-next-line react/no-danger */}
-          <style dangerouslySetInnerHTML={{ __html: ".reveal,.fade-up{opacity:1!important;transform:none!important}" }} />
+          <style dangerouslySetInnerHTML={{ __html: ".reveal,.fade-up{opacity:1!important;transform:none!important}.film{height:auto!important}.film-stage{position:static!important;height:auto!important}.film-shot{position:relative!important;min-height:70vh;opacity:1!important}" }} />
         </noscript>
       </head>
-      <body className="bg-ink font-sans text-cream antialiased">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-(--z-skiplink) focus:rounded focus:bg-gold focus:px-4 focus:py-2 focus:text-ink"
-        >
-          Skip to content
-        </a>
-
+      <body className="bg-paper font-sans text-coal antialiased">
         <LangProvider>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-(--z-skiplink) focus:rounded focus:bg-cheese focus:px-5 focus:py-3 focus:font-bold focus:text-coal"
+          >
+            <T k="nav.skip" />
+          </a>
           <ToastProvider>
             <CartProvider>
-              <Preloader />
-              <ScrollProgress />
-              <Cursor />
-
               <SmoothScroll>
                 <Navbar />
-                <main id="main">{children}</main>
+                <main id="main" className="pt-(--rail-h)">{children}</main>
                 <HappyHourBanner />
                 <Footer />
               </SmoothScroll>

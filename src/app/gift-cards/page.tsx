@@ -1,51 +1,25 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
-import { Reveal } from "@/components/motion/primitives";
 import GiftCard from "@/components/ui/GiftCard";
+import { T } from "@/components/providers/LangProvider";
 
 export const metadata: Metadata = {
-  title: "Gift Cards",
-  description:
-    "Give the best burger in Yerevan. BurgerHouse gift cards never expire and work in-store and on delivery — delivered instantly by email.",
+  title: "Gift cards",
+  description: "BurgerHouse gift cards: choose an amount in Armenian dram and add it to your order.",
   alternates: { canonical: "/gift-cards" },
 };
 
 export default function GiftCardsPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Gift Cards"
-        title="Give the perfect bite"
-        subtitle="A BurgerHouse gift card is always the right size. Pick an amount, add a note, send it in seconds."
-      />
-
-      <section className="bg-ink py-16 sm:py-24">
-        <div className="mx-auto max-w-content px-4 sm:px-6">
-          <Reveal>
-            <div className="rounded-3xl border border-line bg-char p-7 sm:p-10">
-              <GiftCard />
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="border-t border-line bg-char py-16 sm:py-20">
-        <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
-          <Reveal>
-            <p className="eyebrow text-gold">Corporate gifting</p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tightish text-cream sm:text-4xl">
-              Buying in bulk?
-            </h2>
-            <p className="mt-4 text-sand">
-              Reward a whole team or thank your clients. We do branded, bulk gift cards with
-              custom amounts — reach out via our{" "}
-              <a href="/catering" className="text-goldlt underline-offset-4 hover:underline">
-                events team
-              </a>
-              .
-            </p>
-          </Reveal>
-        </div>
+      <PageHeader title={<T k="gift.title" />} subtitle={<T k="gift.sub" />} />
+      <section className="px-4 pb-20 sm:px-8 xl:px-14">
+        <GiftCard />
+        <p className="mt-14 text-xl">
+          <T k="gift.bulk" />{" "}
+          <Link href="/contact" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"><T k="contact.title" /></Link>
+        </p>
       </section>
     </>
   );

@@ -3,16 +3,12 @@
 import { useRef, useState } from "react";
 import SafeImage from "@/components/ui/SafeImage";
 import { unsplash, BLUR, BEFORE_AFTER } from "@/lib/site";
+import { useLang } from "@/components/providers/LangProvider";
 import { ChevronLeft, ChevronRight } from "@/components/ui/icons";
 
 /** Draggable before/after image comparison (mouse, touch, keyboard). */
-export default function BeforeAfter({
-  beforeLabel = "Raw",
-  afterLabel = "Flame-grilled",
-}: {
-  beforeLabel?: string;
-  afterLabel?: string;
-}) {
+export default function BeforeAfter() {
+  const { t } = useLang();
   const [pos, setPos] = useState(50);
   const ref = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -27,7 +23,7 @@ export default function BeforeAfter({
   return (
     <div
       ref={ref}
-      className="relative aspect-[16/10] w-full touch-pan-y select-none overflow-hidden rounded-3xl border border-line"
+      className="relative aspect-[4/3] sm:aspect-[2/1] w-full touch-pan-y select-none overflow-hidden rounded"
       onPointerDown={(e) => {
         dragging.current = true;
         setFromClientX(e.clientX);
@@ -64,20 +60,20 @@ export default function BeforeAfter({
       </div>
 
       {/* Labels */}
-      <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-ink/80 px-3 py-1 text-xs font-semibold text-cream backdrop-blur">
-        {beforeLabel}
+      <span className="pointer-events-none absolute left-4 top-4 rounded bg-card px-4 py-1.5 text-lg font-bold">
+        {t("kitchen.raw")}
       </span>
-      <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-gold/90 px-3 py-1 text-xs font-semibold text-ink backdrop-blur">
-        {afterLabel}
+      <span className="pointer-events-none absolute right-4 top-4 rounded bg-cheese px-4 py-1.5 text-lg font-bold">
+        {t("kitchen.ready")}
       </span>
 
       {/* Divider + handle */}
       <div className="absolute inset-y-0" style={{ left: `${pos}%` }}>
-        <div className="absolute inset-y-0 -ml-px w-0.5 bg-gold/90" />
+        <div className="absolute inset-y-0 -ml-0.5 w-1 bg-cheese" />
         <button
           type="button"
           role="slider"
-          aria-label="Drag to reveal the flame-grilled result"
+          aria-label={t("kitchen.drag")}
           aria-valuenow={Math.round(pos)}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -87,10 +83,10 @@ export default function BeforeAfter({
             else if (e.key === "Home") setPos(0);
             else if (e.key === "End") setPos(100);
           }}
-          className="absolute top-1/2 -ml-5 -mt-5 grid h-10 w-10 cursor-ew-resize place-items-center rounded-full border border-gold bg-char text-gold shadow-lg shadow-black/40 focus-visible:outline-none"
+          className="absolute top-1/2 -ml-7 -mt-7 flex h-14 w-14 cursor-ew-resize items-center justify-center rounded-full bg-cheese shadow-lg shadow-black/40"
         >
-          <ChevronLeft width={14} height={14} className="-mr-1" />
-          <ChevronRight width={14} height={14} className="-ml-1" />
+          <ChevronLeft width={20} height={20} className="-mr-1" />
+          <ChevronRight width={20} height={20} className="-ml-1" />
         </button>
       </div>
     </div>

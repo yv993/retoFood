@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/ToastProvider";
 import { fireConfetti } from "@/lib/confetti";
 import { submitCatering } from "@/lib/actions";
-import { CATERING, dram } from "@/lib/site";
-import { cn } from "@/lib/cn";
+import { CATERING } from "@/lib/site";
+import { useLang } from "@/components/providers/LangProvider";
+import Field from "@/components/ui/Field";
 
 export interface CateringSelection {
   packageId: string;
@@ -21,7 +22,17 @@ interface Errors {
   phone?: string;
 }
 
-export default function CateringInquiryForm({ selection }: { selection: CateringSelection }) {
+/** The form's own send button is on the ticket beside it (`form="catering"`). */
+export default function CateringInquiryForm({
+  selection,
+  pending,
+  setPending,
+}: {
+  selection: CateringSelection;
+  pending: boolean;
+  setPending: (v: boolean) => void;
+}) {
+  const { t } = useLang();
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -40,17 +51,17 @@ export default function CateringInquiryForm({ selection }: { selection: Catering
   const [message, setMessage] = useState("");
   const [company, setCompany] = useState(""); // honeypot
   const [errors, setErrors] = useState<Errors>({});
-  const [pending, setPending] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
     const err: Errors = {};
-    if (!name.trim()) err.name = "Please enter your name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) err.email = "Enter a valid email.";
-    if (!/^[0-9 +()-]{6,18}$/.test(phone.trim())) err.phone = "Enter a valid phone number (6–18 digits).";
+    if (!name.trim()) err.name = t("co.errName");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) err.email = t("form.errEmail");
+    if (!/^[0-9 +()-]{6,18}$/.test(phone.trim())) err.phone = t("co.errPhone");
     setErrors(err);
-    if (Object.keys(err).length) return;
+    const first = (["name", "phone", "email"] as const).find((k) => err[k]);
+    if (first) return document.getElementById(`c-${first}`)?.focus();
 
     setPending(true);
     const res = await submitCatering({
@@ -82,8 +93,7 @@ export default function CateringInquiryForm({ selection }: { selection: Catering
 
     if (res.ok) {
       toast({
-        title: "Inquiry sent 🎉",
-        desc: `Thanks ${name.trim().split(" ")[0]} — our events team will email you within 24 hours.`,
+        title: t("form.sent"),
       });
       fireConfetti();
       setName("");
@@ -101,129 +111,66 @@ export default function CateringInquiryForm({ selection }: { selection: Catering
       setMessage("");
       setErrors({});
     } else {
-      toast({ title: "Couldn't send that", desc: res.error, tone: "error" });
+      toast({ title: t("form.fail"), desc: res.error, tone: "error" });
     }
   }
 
-  const base =
-    "w-full rounded-xl border bg-char px-4 py-3 text-cream placeholder-muted focus:outline-none transition-colors";
-  const bd = (e?: string) => (e ? "border-ember focus:border-ember" : "border-line focus:border-gold");
-  const labelCls = "mb-1.5 block text-sm font-semibold text-sand";
-
+  const opt = <span className="font-normal text-bark">{t("form.optional")}</span>;
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
-      {/* Carried selection summary */}
-      <div className="sm:col-span-2 rounded-2xl border border-gold/30 bg-gold/5 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gold">Your selection</p>
-        <p className="mt-1 text-sm text-sand">
-          <span className="font-semibold text-cream">{selection.packageName}</span> · {selection.guests} guests
-          {selection.addOns.length > 0 && <> · {selection.addOns.join(", ")}</>}
-        </p>
-        <p className="mt-1 text-sm">
-          <span className="text-muted">Estimated total: </span>
-          <span className="font-display text-gold">{dram(selection.estimate)}</span>
-          <span className="text-muted"> — final quote by email</span>
-        </p>
-      </div>
-
-      <input
-        type="text"
-        name="company"
-        tabIndex={-1}
-        autoComplete="off"
-        value={company}
-        onChange={(e) => setCompany(e.target.value)}
-        className="hidden"
-        aria-hidden
-      />
-
-      <div>
-        <label htmlFor="c-name" className={labelCls}>Full name</label>
-        <input id="c-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your name" className={cn(base, bd(errors.name))} />
-        {errors.name && <p className="mt-1 text-xs text-flamelt">{errors.name}</p>}
-      </div>
-      <div>
-        <label htmlFor="c-email" className={labelCls}>Email</label>
-        <input id="c-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@email.com" className={cn(base, bd(errors.email))} />
-        {errors.email && <p className="mt-1 text-xs text-flamelt">{errors.email}</p>}
-      </div>
-      <div>
-        <label htmlFor="c-phone" className={labelCls}>Phone</label>
-        <input id="c-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+374 ..." className={cn(base, bd(errors.phone))} />
-        {errors.phone && <p className="mt-1 text-xs text-flamelt">{errors.phone}</p>}
-      </div>
-      <div>
-        <label htmlFor="c-type" className={labelCls}>Event type</label>
-        <select id="c-type" value={type} onChange={(e) => setType(e.target.value)} className={cn(base, bd(), "[color-scheme:dark]")}>
-          {CATERING.eventTypes.map((t) => <option key={t}>{t}</option>)}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="c-style" className={labelCls}>Service style</label>
-        <select id="c-style" value={serviceStyle} onChange={(e) => setServiceStyle(e.target.value)} className={cn(base, bd(), "[color-scheme:dark]")}>
-          {CATERING.serviceStyles.map((s) => <option key={s}>{s}</option>)}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="c-budget" className={labelCls}>Budget <span className="font-normal text-muted">(optional)</span></label>
-        <select id="c-budget" value={budget} onChange={(e) => setBudget(e.target.value)} className={cn(base, bd(), "[color-scheme:dark]")}>
-          <option value="">Prefer not to say</option>
-          {CATERING.budgets.map((b) => <option key={b}>{b}</option>)}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="c-date" className={labelCls}>Event date</label>
-        <input id="c-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={cn(base, bd(), "[color-scheme:dark]")} />
-      </div>
-      <div>
-        <label htmlFor="c-time" className={labelCls}>Start time</label>
-        <input id="c-time" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={cn(base, bd(), "[color-scheme:dark]")} />
-      </div>
-      <div>
-        <label htmlFor="c-duration" className={labelCls}>Duration <span className="font-normal text-muted">(optional)</span></label>
-        <input id="c-duration" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g. 3 hours" className={cn(base, bd())} />
-      </div>
-      <div>
-        <label htmlFor="c-venue" className={labelCls}>Venue / address</label>
-        <input id="c-venue" value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="Where's the event?" autoComplete="street-address" className={cn(base, bd())} />
-      </div>
-
-      {/* Dietary headcount */}
-      <div className="sm:col-span-2">
-        <p className={labelCls}>Dietary headcount <span className="font-normal text-muted">(optional)</span></p>
+    <form id="catering" onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
+      <input type="text" name="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} className="hidden" aria-hidden />
+      <Field id="c-name" label={t("form.name")} error={errors.name}>
+        {(p) => <input {...p} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />}
+      </Field>
+      <Field id="c-phone" label={t("form.phone")} error={errors.phone}>
+        {(p) => <input {...p} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+374" />}
+      </Field>
+      <Field id="c-email" label={t("form.email")} error={errors.email}>
+        {(p) => <input {...p} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />}
+      </Field>
+      <Field id="c-venue" label={t("catering.venue")}>
+        {(p) => <input {...p} value={venue} onChange={(e) => setVenue(e.target.value)} autoComplete="street-address" />}
+      </Field>
+      <Field id="c-date" label={t("catering.date")}>
+        {(p) => <input {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}
+      </Field>
+      <Field id="c-time" label={t("catering.time")}>
+        {(p) => <input {...p} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />}
+      </Field>
+      <Field id="c-type" label={t("catering.type")}>
+        {(p) => <select {...p} value={type} onChange={(e) => setType(e.target.value)}>{CATERING.eventTypes.map((x) => <option key={x}>{x}</option>)}</select>}
+      </Field>
+      <Field id="c-style" label={t("catering.style")}>
+        {(p) => <select {...p} value={serviceStyle} onChange={(e) => setServiceStyle(e.target.value)}>{CATERING.serviceStyles.map((x) => <option key={x}>{x}</option>)}</select>}
+      </Field>
+      <Field id="c-duration" label={<>{t("catering.long")} {opt}</>}>
+        {(p) => <input {...p} value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="3 hours" />}
+      </Field>
+      <Field id="c-budget" label={<>{t("catering.budget")} {opt}</>}>
+        {(p) => (
+          <select {...p} value={budget} onChange={(e) => setBudget(e.target.value)}>
+            <option value="">{t("catering.nobudget")}</option>
+            {CATERING.budgets.map((x) => <option key={x}>{x}</option>)}
+          </select>
+        )}
+      </Field>
+      <fieldset className="sm:col-span-2">
+        <legend className="field-label">{t("catering.eat")} {opt}</legend>
         <div className="grid grid-cols-3 gap-3">
-          <div>
-            <label htmlFor="c-veg" className="mb-1 block text-xs text-muted">Vegetarian</label>
-            <input id="c-veg" type="number" min={0} value={veg} onChange={(e) => setVeg(e.target.value)} placeholder="0" className={cn(base, bd())} />
-          </div>
-          <div>
-            <label htmlFor="c-vegan" className="mb-1 block text-xs text-muted">Vegan</label>
-            <input id="c-vegan" type="number" min={0} value={vegan} onChange={(e) => setVegan(e.target.value)} placeholder="0" className={cn(base, bd())} />
-          </div>
-          <div>
-            <label htmlFor="c-halal" className="mb-1 block text-xs text-muted">Halal</label>
-            <input id="c-halal" type="number" min={0} value={halal} onChange={(e) => setHalal(e.target.value)} placeholder="0" className={cn(base, bd())} />
-          </div>
+          {([["veg", t("catering.veg"), veg, setVeg], ["vegan", t("catering.vegan"), vegan, setVegan], ["halal", t("catering.halal"), halal, setHalal]] as const).map(([id, label, value, set]) => (
+            <label key={id} className="text-base">
+              {label}
+              <input type="number" min={0} value={value} onChange={(e) => set(e.target.value)} placeholder="0" className="field mt-1" />
+            </label>
+          ))}
         </div>
-      </div>
-      <div className="sm:col-span-2">
-        <label htmlFor="c-allergy" className={labelCls}>Allergy notes <span className="font-normal text-muted">(optional)</span></label>
-        <input id="c-allergy" value={allergyNotes} onChange={(e) => setAllergyNotes(e.target.value)} placeholder="Nut allergy, gluten-free, etc." className={cn(base, bd())} />
-      </div>
-
-      <div className="sm:col-span-2">
-        <label htmlFor="c-msg" className={labelCls}>Tell us more <span className="font-normal text-muted">(optional)</span></label>
-        <textarea id="c-msg" rows={4} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Set-menu ideas, theme, timing…" className={cn(base, bd())} />
-      </div>
-      <div className="sm:col-span-2">
-        <button
-          type="submit"
-          disabled={pending}
-          className="btn-gold inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-bold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {pending ? "Sending…" : "Send inquiry"}
-        </button>
-      </div>
+      </fieldset>
+      <Field id="c-allergy" label={<>{t("catering.allergy")} {opt}</>} className="sm:col-span-2">
+        {(p) => <input {...p} value={allergyNotes} onChange={(e) => setAllergyNotes(e.target.value)} />}
+      </Field>
+      <Field id="c-msg" label={<>{t("catering.else")} {opt}</>} className="sm:col-span-2">
+        {(p) => <textarea {...p} rows={4} value={message} onChange={(e) => setMessage(e.target.value)} />}
+      </Field>
     </form>
   );
 }

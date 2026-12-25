@@ -19,9 +19,9 @@ export default function AdminTable<T extends { id: string }>({
 }) {
   if (!rows.length) return <>{empty}</>;
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line">
+    <div className="overflow-x-auto rounded-md border border-seam">
       <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="bg-char text-xs uppercase tracking-wide text-muted">
+        <thead className="bg-card text-xs uppercase tracking-wide text-husk">
           <tr>
             {columns.map((c) => (
               <th key={c.header} className="px-4 py-3 font-semibold">
@@ -31,9 +31,9 @@ export default function AdminTable<T extends { id: string }>({
             {detailBase && <th className="px-4 py-3" />}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="divide-y divide-seam">
           {rows.map((r) => (
-            <tr key={r.id} className="align-top transition-colors hover:bg-char/40">
+            <tr key={r.id} className="align-top transition-colors hover:bg-card/40">
               {columns.map((c) => (
                 <td key={c.header} className="px-4 py-3">
                   {c.cell(r)}
@@ -43,7 +43,7 @@ export default function AdminTable<T extends { id: string }>({
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   <Link
                     href={`${detailBase}/${r.id}`}
-                    className="font-semibold text-goldlt hover:text-gold"
+                    className="font-semibold text-tile hover:text-tile"
                   >
                     View →
                   </Link>

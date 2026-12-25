@@ -1,20 +1,18 @@
 import { COMBO, dram } from "@/lib/site";
+import { T } from "@/components/providers/LangProvider";
 
+/** The combo, printed as a ticket. */
 export default function ComboCallout({ className }: { className?: string }) {
   return (
-    <div
-      className={`rounded-2xl border border-gold/30 bg-gradient-to-br from-panel to-char p-6 ${
-        className ?? ""
-      }`}
-    >
-      <p className="eyebrow text-gold">Best value</p>
-      <h4 className="mt-2 font-display text-2xl text-cream">{COMBO.title}</h4>
-      <p className="mt-1 text-sm text-muted">{COMBO.desc}</p>
-      <div className="mt-4 flex items-center justify-between">
-        <span className="text-sm text-sand line-through decoration-muted">
-          {dram(COMBO.was)}
-        </span>
-        <span className="font-display text-2xl text-gold">{dram(COMBO.now)}</span>
+    <div className={`ticket ${className ?? ""}`}>
+      <div className="ticket-torn px-6 pb-8 pt-8 font-ticket text-[15px]">
+        <p><T k="combo.kicker" /></p>
+        <h3 lang="en" className="mt-2 font-display text-5xl">{COMBO.title}</h3>
+        <p className="mt-2 leading-relaxed">{COMBO.desc}</p>
+        <div className="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-coal pt-3 text-xl font-bold">
+          <s className="text-base font-normal text-husk">{dram(COMBO.was)}</s>
+          <span>{dram(COMBO.now)}</span>
+        </div>
       </div>
     </div>
   );

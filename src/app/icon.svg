@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0E0E0F"/>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#C9A227" stroke-width="2"/>
-  <text x="32" y="44" font-family="Georgia, 'Playfair Display', serif" font-size="38" font-weight="700" fill="#C9A227" text-anchor="middle">B</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#12452d"/>
+  <path d="M10 29C10 17 20 12 32 12s22 5 22 17z" fill="#e9a94f"/>
+  <path d="M9 32h46l-9 4-6 8-7-8H9z" fill="#ffc12e"/>
+  <rect x="9" y="37" width="46" height="8" rx="4" fill="#3a2015"/>
+  <path d="M34 32l6 9 6-9z" fill="#ffc12e"/>
+  <path d="M11 48h42v1c0 4-3 6-7 6H18c-4 0-7-2-7-6z" fill="#e9a94f"/>
 </svg>

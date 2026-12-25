@@ -1,5 +1,6 @@
 "use client";
 
+import { useToast } from "@/components/ui/ToastProvider";
 import {
   createContext,
   useContext,
@@ -120,6 +121,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [lastAddedAt, setLastAddedAt] = useState(0);
   const skipFirstSave = useRef(true);
+  const { clear: clearToasts } = useToast();
 
   // Hydrate from localStorage once on mount (deferred → no SSR mismatch / no
   // synchronous setState in effect).
@@ -167,11 +169,14 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       setQty: (id, qty) => dispatch({ type: "SET_QTY", id, qty }),
       clear: () => dispatch({ type: "CLEAR" }),
       open,
-      openCart: () => setOpen(true),
+      openCart: () => {
+        clearToasts();
+        setOpen(true);
+      },
       closeCart: () => setOpen(false),
       lastAddedAt,
     };
-  }, [state.lines, open, lastAddedAt]);
+  }, [state.lines, open, lastAddedAt, clearToasts]);
 
   return <CartContext.Provider value={api}>{children}</CartContext.Provider>;
 }

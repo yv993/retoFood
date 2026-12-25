@@ -28,14 +28,14 @@ export default function SafeImage(props: Props) {
         role="img"
         aria-label={typeof alt === "string" && alt ? alt : "BurgerHouse"}
         className={cn(
-          "grid place-items-center bg-gradient-to-br from-panel to-ink",
+          "grid place-items-center bg-gradient-to-br from-kraft to-paper",
           props.fill ? "absolute inset-0" : "",
           props.className,
         )}
         style={!props.fill ? { width: props.width, height: props.height } : undefined}
       >
-        <span className="font-display text-lg text-gold/40">
-          Burger<span className="text-gold/60">House</span>
+        <span className="font-display text-2xl text-tile">
+          BurgerHouse
         </span>
       </div>
     );

@@ -52,13 +52,13 @@ export default async function CateringDetail({ params }: P) {
           </DetailCard>
         </div>
         <aside>
-          <div className="rounded-2xl border border-line bg-char p-6">
-            <h2 className="mb-3 font-display text-lg text-cream">Update status</h2>
+          <div className="rounded-md border border-seam bg-card p-6">
+            <h2 className="mb-3 font-display text-lg text-coal">Update status</h2>
             <StatusForm model="catering" id={c.id} current={c.status} statuses={INQUIRY_STATUSES} />
-            <p className="mt-3 text-xs text-muted">Quoting / winning / losing emails the contact.</p>
+            <p className="mt-3 text-xs text-husk">Quoting / winning / losing emails the contact.</p>
             <a
               href={`mailto:${c.email}?subject=Your%20BurgerHouse%20catering%20inquiry%20${c.ref}`}
-              className="mt-4 inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-cream transition-colors hover:border-gold hover:text-gold"
+              className="mt-4 inline-flex w-full cursor-pointer items-center justify-center rounded border border-seam px-4 py-2.5 text-sm font-semibold text-coal transition-colors hover:border-coal hover:text-tile"
             >
               Reply by email
             </a>
