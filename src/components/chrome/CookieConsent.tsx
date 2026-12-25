@@ -59,7 +59,7 @@ export default function CookieConsent() {
         <div
           role="dialog"
           aria-label="Cookie consent"
-          className="fixed inset-x-3 bottom-3 z-(--z-drawer-backdrop) mx-auto max-w-2xl rounded-2xl border border-line bg-char/95 p-4 shadow-2xl shadow-black/50 backdrop-blur md:bottom-4"
+          className="fixed inset-x-3 bottom-[4.75rem] z-(--z-drawer-backdrop) mx-auto max-w-2xl rounded-2xl border border-line bg-char/95 p-4 shadow-2xl shadow-black/50 backdrop-blur md:bottom-4"
           style={{ marginBottom: "max(0px, env(safe-area-inset-bottom))" }}
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

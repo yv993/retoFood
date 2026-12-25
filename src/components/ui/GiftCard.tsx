@@ -17,9 +17,12 @@ export default function GiftCard() {
   const { toast } = useToast();
   const { addItem, openCart } = useCart();
   const [amount, setAmount] = useState(10000);
+  const [pending, setPending] = useState(false);
   const visualRef = useRef<HTMLDivElement>(null);
 
   async function buy() {
+    if (pending) return;
+    setPending(true);
     addItem({
       slug: `gift-card-${amount}`,
       name: `Gift Card · ${dram(amount)}`,
@@ -39,6 +42,7 @@ export default function GiftCard() {
           }
         : { title: "Added to cart", desc: res.error, tone: "error" },
     );
+    setPending(false);
   }
 
   return (
@@ -106,9 +110,11 @@ export default function GiftCard() {
 
         <button
           onClick={buy}
-          className="btn-gold mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full px-7 py-4 text-sm font-bold transition-all duration-200"
+          disabled={pending}
+          aria-busy={pending}
+          className="btn-gold mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full px-7 py-4 text-sm font-bold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-70"
         >
-          <Gift width={18} height={18} /> Buy a gift card · {dram(amount)}
+          <Gift width={18} height={18} /> {pending ? "Adding…" : <>Buy a gift card · {dram(amount)}</>}
         </button>
       </div>
     </div>

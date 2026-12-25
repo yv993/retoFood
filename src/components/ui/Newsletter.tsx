@@ -87,7 +87,7 @@ export default function Newsletter() {
         </button>
       </div>
       {error ? (
-        <p className="mt-2 text-xs text-ember">{error}</p>
+        <p className="mt-2 text-xs text-flamelt">{error}</p>
       ) : (
         <p className="mt-2 text-xs text-muted">
           Specials, secret menu drops, no spam.

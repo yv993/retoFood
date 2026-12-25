@@ -293,7 +293,7 @@ export default function CheckoutView() {
       <aside className="lg:col-span-1">
         <div className="sticky top-28 rounded-3xl border border-line bg-char p-6">
           <h2 className="font-display text-2xl text-cream">Order summary</h2>
-          <ul className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+          <ul className="mt-4 space-y-2 border-t border-line pt-4 text-sm tabular-nums">
             {lines.map((l) => (
               <li key={l.id} className="flex justify-between gap-3 text-sand">
                 <span>
@@ -303,7 +303,7 @@ export default function CheckoutView() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm">
+          <div className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm tabular-nums">
             <div className="flex justify-between text-sand">
               <span>Subtotal · {count} item{count === 1 ? "" : "s"}</span>
               <span>{dram(subtotal)}</span>

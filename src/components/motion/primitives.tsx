@@ -117,7 +117,7 @@ export function CountUp({
   }, [to, duration]);
 
   return (
-    <span ref={ref} className={className}>
+    <span ref={ref} className={cn("tabular-nums", className)}>
       {prefix}
       {val.toFixed(decimals)}
       {suffix}

@@ -104,7 +104,7 @@ export default async function ItemPage({ params }: Params) {
       <div className="relative z-10 mx-auto -mt-20 max-w-3xl px-4 pb-40 sm:px-6 md:pb-28">
         <div className="rounded-3xl border border-line bg-char p-7 sm:p-9">
           <p className="eyebrow text-gold">{category.title}</p>
-          <h1 className="mt-2 font-display text-4xl font-bold tracking-tightish text-cream sm:text-5xl">
+          <h1 className="mt-2 font-display text-5xl font-bold tracking-tightish text-cream sm:text-6xl">
             {item.name}
           </h1>
 

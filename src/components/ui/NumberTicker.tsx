@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
 
 /** Tweens the displayed number toward `value` whenever it changes (reduced-motion → instant). */
 export default function NumberTicker({
@@ -40,5 +41,6 @@ export default function NumberTicker({
     return () => cancelAnimationFrame(raf);
   }, [value, duration]);
 
-  return <span className={className}>{format(display)}</span>;
+  // tabular-nums locks digit advance width so the animated total never jitters sideways
+  return <span className={cn("tabular-nums", className)}>{format(display)}</span>;
 }

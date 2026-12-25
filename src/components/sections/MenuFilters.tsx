@@ -51,7 +51,7 @@ export default function MenuFilters({
             aria-pressed={diet.includes(t)}
             onClick={() => toggleDiet(t)}
             className={cn(
-              "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200",
+              "cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors duration-200",
               diet.includes(t)
                 ? "border-gold bg-gold/15 text-gold"
                 : "border-line text-muted hover:text-cream",

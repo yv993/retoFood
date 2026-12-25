@@ -149,22 +149,22 @@ export default function Hero() {
 
       {/* Content — CSS entrance animations (paint before hydration → good LCP) */}
       <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-content flex-col justify-center px-4 pb-24 pt-28 sm:px-6">
-        <div className="max-w-2xl">
+        <div className="max-w-3xl">
           <p
             className="eyebrow fade-up mb-5 flex items-center gap-3 text-gold"
             style={{ animationDelay: "0.1s" }}
           >
-            <span className="inline-block h-px w-8 bg-gold" /> Yerevan · Gourmet Burger House
+            <span className="inline-block h-px w-8 bg-flame" /> Yerevan · Gourmet Burger House
           </p>
 
-          <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tightish text-cream sm:text-7xl lg:text-[5.5rem]">
+          <h1 className="font-display text-6xl font-bold leading-[1.02] tracking-tightish text-cream sm:text-7xl lg:text-[6.5rem]">
             <span className="inline-block overflow-hidden align-bottom">
               <span className="rise-clip" style={{ animationDelay: "0.15s" }}>
                 Flame-grilled
               </span>
             </span>
             <br />
-            <span className="inline-block overflow-hidden align-bottom text-grad italic">
+            <span className="inline-block overflow-hidden align-bottom text-grad-hot italic">
               <span className="rise-clip" style={{ animationDelay: "0.3s" }}>
                 obsession.
               </span>
@@ -186,7 +186,7 @@ export default function Hero() {
             <Magnetic strength={0.3}>
               <Link
                 href="/menu"
-                className="btn-gold beam inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-bold transition-all duration-200"
+                className="btn-flame beam inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-bold transition-all duration-200"
               >
                 Explore the Menu
                 <ArrowRight width={18} height={18} />
@@ -248,7 +248,7 @@ function Accent({ a }: { a: (typeof ACCENTS)[number] }) {
           top: `${a.y}%`,
           width: a.s,
           height: a.kind === "seed" ? a.s * 1.8 : a.s,
-          background: a.kind === "seed" ? "#E3C766" : "#B5481F",
+          background: a.kind === "seed" ? "#E3C766" : "#EF4444",
           filter: a.kind === "ember" ? "blur(0.5px)" : "none",
           "--accent-dur": `${(4 + a.depth * 4).toFixed(2)}s`,
           "--accent-delay": `${a.depth.toFixed(2)}s`,

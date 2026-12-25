@@ -145,22 +145,22 @@ export default function CartDrawer() {
                         <button
                           onClick={() => setQty(l.id, l.qty - 1)}
                           aria-label="Decrease quantity"
-                          className="grid h-7 w-7 cursor-pointer place-items-center rounded-full text-cream hover:text-gold"
+                          className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-cream transition-colors hover:text-gold"
                         >
                           <Minus width={14} height={14} />
                         </button>
-                        <span className="min-w-[1.5ch] text-center text-sm text-cream">
+                        <span className="min-w-[1.5ch] text-center text-sm tabular-nums text-cream">
                           {l.qty}
                         </span>
                         <button
                           onClick={() => setQty(l.id, l.qty + 1)}
                           aria-label="Increase quantity"
-                          className="grid h-7 w-7 cursor-pointer place-items-center rounded-full text-cream hover:text-gold"
+                          className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-cream transition-colors hover:text-gold"
                         >
                           <Plus width={14} height={14} />
                         </button>
                       </div>
-                      <span className="font-display text-gold">{dram(lineTotal(l))}</span>
+                      <span className="font-display tabular-nums text-gold">{dram(lineTotal(l))}</span>
                     </div>
                   </div>
                 </div>

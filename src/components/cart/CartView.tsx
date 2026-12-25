@@ -63,7 +63,7 @@ export default function CartView() {
                 <button
                   onClick={() => removeItem(l.id)}
                   aria-label={`Remove ${l.name}`}
-                  className="cursor-pointer text-muted hover:text-ember"
+                  className="-m-2 grid h-9 w-9 cursor-pointer place-items-center text-muted transition-colors hover:text-ember"
                 >
                   <CloseIcon width={18} height={18} />
                 </button>
@@ -78,20 +78,20 @@ export default function CartView() {
                   <button
                     onClick={() => setQty(l.id, l.qty - 1)}
                     aria-label="Decrease quantity"
-                    className="grid h-8 w-8 cursor-pointer place-items-center rounded-full text-cream hover:text-gold"
+                    className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-cream transition-colors hover:text-gold"
                   >
                     <Minus width={15} height={15} />
                   </button>
-                  <span className="min-w-[2ch] text-center text-cream">{l.qty}</span>
+                  <span className="min-w-[2ch] text-center tabular-nums text-cream">{l.qty}</span>
                   <button
                     onClick={() => setQty(l.id, l.qty + 1)}
                     aria-label="Increase quantity"
-                    className="grid h-8 w-8 cursor-pointer place-items-center rounded-full text-cream hover:text-gold"
+                    className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-cream transition-colors hover:text-gold"
                   >
                     <Plus width={15} height={15} />
                   </button>
                 </div>
-                <span className="font-display text-lg text-gold">{dram(lineTotal(l))}</span>
+                <span className="font-display text-lg tabular-nums text-gold">{dram(lineTotal(l))}</span>
               </div>
             </div>
           </div>

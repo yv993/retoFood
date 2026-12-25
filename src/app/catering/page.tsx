@@ -66,10 +66,10 @@ export default async function CateringPage({ searchParams }: SP) {
       {/* Trusted by */}
       <section className="border-t border-line bg-char py-14">
         <div className="mx-auto max-w-content px-4 sm:px-6 text-center">
-          <p className="text-sm uppercase tracking-[0.2em] text-muted">Trusted by teams across Yerevan</p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+          <p className="text-xs uppercase tracking-[0.28em] text-muted">Trusted by teams across Yerevan</p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 opacity-70">
             {CATERING.trustedBy.map((name) => (
-              <span key={name} className="font-display text-xl text-sand/70">
+              <span key={name} className="font-display text-lg text-sand sm:text-xl">
                 {name}
               </span>
             ))}

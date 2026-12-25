@@ -57,13 +57,13 @@ export default function ContactForm() {
       <input type="text" name="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} className="hidden" aria-hidden />
       <div>
         <label htmlFor="ct-name" className="mb-1.5 block text-sm font-semibold text-sand">Full name</label>
-        <input id="ct-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your name" className={cn(base, bd(errors.name))} />
-        {errors.name && <p className="mt-1 text-xs text-ember">{errors.name}</p>}
+        <input id="ct-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "ct-name-err" : undefined} className={cn(base, bd(errors.name))} />
+        {errors.name && <p id="ct-name-err" role="alert" className="mt-1 text-xs text-flamelt">{errors.name}</p>}
       </div>
       <div>
         <label htmlFor="ct-email" className="mb-1.5 block text-sm font-semibold text-sand">Email</label>
-        <input id="ct-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@email.com" className={cn(base, bd(errors.email))} />
-        {errors.email && <p className="mt-1 text-xs text-ember">{errors.email}</p>}
+        <input id="ct-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@email.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? "ct-email-err" : undefined} className={cn(base, bd(errors.email))} />
+        {errors.email && <p id="ct-email-err" role="alert" className="mt-1 text-xs text-flamelt">{errors.email}</p>}
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="ct-phone" className="mb-1.5 block text-sm font-semibold text-sand">
@@ -73,8 +73,8 @@ export default function ContactForm() {
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="ct-msg" className="mb-1.5 block text-sm font-semibold text-sand">Message</label>
-        <textarea id="ct-msg" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="How can we help?" className={cn(base, bd(errors.message))} />
-        {errors.message && <p className="mt-1 text-xs text-ember">{errors.message}</p>}
+        <textarea id="ct-msg" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="How can we help?" aria-invalid={!!errors.message} aria-describedby={errors.message ? "ct-msg-err" : undefined} className={cn(base, bd(errors.message))} />
+        {errors.message && <p id="ct-msg-err" role="alert" className="mt-1 text-xs text-flamelt">{errors.message}</p>}
       </div>
       <div className="sm:col-span-2">
         <button

@@ -135,6 +135,14 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${playfair.variable} ${karla.variable}`}>
+      <head>
+        {/* No-JS safety net: scroll-reveal elements start hidden and are shown by the
+            IntersectionObserver. If scripts never run, reveal them so nothing is stranded. */}
+        <noscript>
+          {/* eslint-disable-next-line react/no-danger */}
+          <style dangerouslySetInnerHTML={{ __html: ".reveal,.fade-up{opacity:1!important;transform:none!important}" }} />
+        </noscript>
+      </head>
       <body className="bg-ink font-sans text-cream antialiased">
         <a
           href="#main"

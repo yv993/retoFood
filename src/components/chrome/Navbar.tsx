@@ -40,7 +40,7 @@ export default function Navbar() {
           href="/"
           className="font-display text-xl font-bold tracking-tightish text-cream sm:text-2xl"
         >
-          Burger<span className="text-gold">House</span>
+          Burger<span className="text-flame">House</span>
         </Link>
 
         <nav

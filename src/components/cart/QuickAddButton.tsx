@@ -32,7 +32,7 @@ export default function QuickAddButton({
         flyToCart(img);
       }}
       className={cn(
-        "btn-gold absolute right-3 top-3 z-30 grid h-10 w-10 cursor-pointer place-items-center rounded-full shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-110 active:scale-95",
+        "btn-gold absolute right-3 top-3 z-30 grid h-11 w-11 cursor-pointer place-items-center rounded-full shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-110 active:scale-95",
         className,
       )}
     >

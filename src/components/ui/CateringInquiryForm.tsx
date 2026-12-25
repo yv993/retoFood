@@ -140,17 +140,17 @@ export default function CateringInquiryForm({ selection }: { selection: Catering
       <div>
         <label htmlFor="c-name" className={labelCls}>Full name</label>
         <input id="c-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your name" className={cn(base, bd(errors.name))} />
-        {errors.name && <p className="mt-1 text-xs text-ember">{errors.name}</p>}
+        {errors.name && <p className="mt-1 text-xs text-flamelt">{errors.name}</p>}
       </div>
       <div>
         <label htmlFor="c-email" className={labelCls}>Email</label>
         <input id="c-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@email.com" className={cn(base, bd(errors.email))} />
-        {errors.email && <p className="mt-1 text-xs text-ember">{errors.email}</p>}
+        {errors.email && <p className="mt-1 text-xs text-flamelt">{errors.email}</p>}
       </div>
       <div>
         <label htmlFor="c-phone" className={labelCls}>Phone</label>
         <input id="c-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+374 ..." className={cn(base, bd(errors.phone))} />
-        {errors.phone && <p className="mt-1 text-xs text-ember">{errors.phone}</p>}
+        {errors.phone && <p className="mt-1 text-xs text-flamelt">{errors.phone}</p>}
       </div>
       <div>
         <label htmlFor="c-type" className={labelCls}>Event type</label>

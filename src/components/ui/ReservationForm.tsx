@@ -121,7 +121,7 @@ export default function ReservationForm() {
           aria-invalid={!!errors.name}
           className={cn(fieldBase, border(errors.name))}
         />
-        {errors.name && <p className="mt-1 text-xs text-ember">{errors.name}</p>}
+        {errors.name && <p className="mt-1 text-xs text-flamelt">{errors.name}</p>}
       </div>
 
       <div>
@@ -141,7 +141,7 @@ export default function ReservationForm() {
           aria-invalid={!!errors.phone}
           className={cn(fieldBase, border(errors.phone))}
         />
-        {errors.phone && <p className="mt-1 text-xs text-ember">{errors.phone}</p>}
+        {errors.phone && <p className="mt-1 text-xs text-flamelt">{errors.phone}</p>}
       </div>
 
       <div>
@@ -163,7 +163,7 @@ export default function ReservationForm() {
           aria-invalid={!!errors.date}
           className={cn(fieldBase, border(errors.date), "[color-scheme:dark]")}
         />
-        {errors.date && <p className="mt-1 text-xs text-ember">{errors.date}</p>}
+        {errors.date && <p className="mt-1 text-xs text-flamelt">{errors.date}</p>}
       </div>
 
       <div>
@@ -192,7 +192,7 @@ export default function ReservationForm() {
             </option>
           ))}
         </select>
-        {errors.time && <p className="mt-1 text-xs text-ember">{errors.time}</p>}
+        {errors.time && <p className="mt-1 text-xs text-flamelt">{errors.time}</p>}
       </div>
 
       {/* Party-size stepper */}
