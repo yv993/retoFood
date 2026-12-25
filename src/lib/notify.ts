@@ -2,7 +2,7 @@ import { sendEmail, esc, BUSINESS_EMAIL } from "@/lib/email";
 import type { Order, Reservation, CateringInquiry } from "@/lib/db";
 
 function dram(n: number): string {
-  return "֏" + n.toLocaleString("en-US");
+  return n.toLocaleString("en-US") + "\u00a0֏";
 }
 
 const wrap = (title: string, body: string) =>

@@ -28,7 +28,7 @@ export default function CartButton({ withId = false }: { withId?: boolean }) {
       onClick={openCart}
       aria-label={t("cart.open", { n: count })}
       className={cn(
-        "ticket-torn flex h-11 cursor-pointer items-center gap-2 px-3 pb-1.5 font-ticket text-[15px] sm:gap-2.5 sm:px-4 font-bold text-coal transition-colors",
+        "ticket-torn flex h-11 cursor-pointer items-center gap-2 px-3 pb-1.5 font-ticket text-[15px] max-[359px]:gap-1 max-[359px]:px-2 max-[359px]:text-[14px] sm:gap-2.5 sm:px-4 font-bold text-coal transition-colors",
         count > 0 ? "bg-cheese" : "bg-card hover:bg-white",
       )}
     >

@@ -33,8 +33,8 @@ export default function CookiePolicyPage() {
             </p>
             <h2>Managing your choice</h2>
             <p>
-              Use the cookie banner to accept or decline. To change your mind, clear this
-              site&rsquo;s storage in your browser settings and reload — the banner will appear
+              If statistics are switched on, a small ticket asks first. To change your mind, clear this
+              site&rsquo;s storage in your browser settings and reload — it will ask
               again.
             </p>
           </Prose>

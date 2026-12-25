@@ -26,12 +26,12 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-(--z-navbar) text-milk">
       <div className="relative bg-tiledk">
-        <div className="flex h-[calc(var(--rail-h)-10px)] items-center gap-3 px-4 sm:gap-8 sm:px-8 xl:px-14">
+        <div className="flex h-[calc(var(--rail-h)-10px)] items-center gap-3 px-4 max-[359px]:gap-1.5 max-[359px]:px-3 sm:gap-8 sm:px-8 xl:px-14">
           <Link href="/" lang="en" className="flex min-h-11 items-center font-display text-[clamp(1.75rem,9.2vw,2.3rem)] leading-none sm:text-[2.6rem]">
             BurgerHouse
           </Link>
 
-          <nav className="hidden items-center gap-7 text-[17px] font-semibold xl:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-7 whitespace-nowrap text-[17px] font-semibold hy:gap-5 hy:text-base xl:flex 2xl:hy:gap-7 2xl:hy:text-[17px]" aria-label="Primary">
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.href}

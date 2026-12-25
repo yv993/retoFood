@@ -13,7 +13,7 @@ export default async function OrdersPage({ searchParams }: SP) {
 
   return (
     <div>
-      <PageHead title="Orders" subtitle="Paid orders from Stripe checkout. Move them through the kitchen workflow." />
+      <PageHead title="Orders" subtitle="Orders from the website. Move them through the kitchen workflow." />
       <Toolbar model="orders" q={q} status={status} statuses={ORDER_STATUSES} count={rows.length} />
       <AdminTable
         rows={rows}

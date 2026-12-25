@@ -26,7 +26,7 @@ async function clientIp(): Promise<string> {
 }
 
 function dram(n: number): string {
-  return "֏" + n.toLocaleString("en-US");
+  return n.toLocaleString("en-US") + "\u00a0֏";
 }
 
 /* ------------------------------------------------------------------ */
@@ -115,7 +115,7 @@ export interface CateringInput {
 }
 
 function dramFmt(n: number): string {
-  return "֏" + n.toLocaleString("en-US");
+  return n.toLocaleString("en-US") + "\u00a0֏";
 }
 
 export async function submitCatering(input: CateringInput): Promise<ActionResult> {

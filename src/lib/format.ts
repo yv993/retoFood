@@ -1,6 +1,6 @@
 /** Shared display formatters for the admin panel. */
 export function dramFmt(n: number): string {
-  return "֏" + n.toLocaleString("en-US");
+  return n.toLocaleString("en-US") + "\u00a0֏";
 }
 
 export function dateShort(iso: string): string {

@@ -10,6 +10,9 @@ const base = {
   strokeWidth: 1.7,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
+  /* always beside a word or inside a named button */
+  "aria-hidden": true,
+  focusable: false,
 };
 
 export const ArrowRight = (p: P) => (

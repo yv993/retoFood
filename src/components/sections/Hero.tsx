@@ -60,8 +60,8 @@ export default function Hero() {
       <img src="/pass/lamp.webp" alt="" className="pass-lamp" />
       <div className="pass-cone" aria-hidden />
 
-      <div className="absolute inset-x-4 bottom-5 sm:inset-x-8 md:bottom-10 md:right-auto md:max-w-[560px] xl:left-14">
-        <p className="text-lg font-medium leading-snug [text-shadow:0_1px_10px_rgba(0,0,0,.75)] sm:text-[1.45rem]">
+      <div className="hero-words absolute inset-x-4 bottom-5 sm:inset-x-8 md:bottom-10 md:right-auto md:max-w-[560px] xl:left-14">
+        <p className="text-lg font-medium leading-snug [text-shadow:0_1px_10px_rgba(0,0,0,.75)] sm:text-[1.45rem] lg:max-w-[30cqw]">
           {t("hero.sub")}
         </p>
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:gap-3.5">

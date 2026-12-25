@@ -58,11 +58,12 @@ export default function CookieConsent() {
         />
       )}
 
-      {ready && choice === null && (
+      {/* Nothing to ask while no statistics are set up. */}
+      {ready && choice === null && PLAUSIBLE_DOMAIN && (
         <div
           role="dialog"
           aria-label={t("cookie.policy")}
-          className="ticket fixed inset-x-3 bottom-[5.25rem] z-(--z-popover) max-w-sm md:bottom-5 md:left-5 md:right-auto"
+          className="ticket fixed inset-x-3 top-[calc(var(--rail-h)-2px)] z-(--z-popover) max-w-sm md:left-auto md:right-5"
         >
           <div className="ticket-torn px-5 pb-7 pt-5 font-ticket text-[15px] leading-relaxed">
             <p>
