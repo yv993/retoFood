@@ -118,6 +118,8 @@ const ROWS: Record<string, [string, string, string]> = {
 
   "happy.label": ["Happy hour", "Счастливые часы", "Երջանիկ ժամեր"],
   "happy.blurb": ["20% off burgers and milkshakes, Mon–Fri 16:00–19:00", "Скидка 20% на бургеры и коктейли, пн–пт 16:00–19:00", "20% զեղչ բուրգերների և կոկտեյլների համար, երկ–ուրբ 16:00–19:00"],
+  "offer.happy": ["Happy hour −20%", "Счастливые часы −20%", "Երջանիկ ժամեր −20%"],
+  "combo.how": ["Add all three and the price drops by itself.", "Добавьте всё это в заказ, и цена снизится сама.", "Ավելացրեք երեքն էլ պատվերին, և գինն ինքնաբերաբար կնվազի։"],
   "happy.starts": ["Starts in", "Начало через", "Կսկսվի"],
 
   "cart.title": ["Your order", "Ваш заказ", "Ձեր պատվերը"],
@@ -179,6 +181,7 @@ const ROWS: Record<string, [string, string, string]> = {
     "Форма работает, но ресторана за ней нет, поэтому сообщение никто не получит.",
     "Ձևն աշխատում է, բայց դրա հետևում ռեստորան չկա, ուստի ոչ ոք սա չի ստանա։",
   ],
+  "form.noAnswer": ["No answer from the server. Check the connection and try again.", "Сервер не ответил. Проверьте связь и попробуйте ещё раз.", "Սերվերը չպատասխանեց։ Ստուգեք կապը և կրկին փորձեք։"],
   "form.fail": ["That did not send", "Не отправилось", "Չուղարկվեց"],
   "form.errEmail": ["Check the email address", "Проверьте адрес почты", "Ստուգեք էլ. հասցեն"],
   "form.errMessage": ["Write a few words", "Напишите пару слов", "Գրեք մի քանի խոսք"],
@@ -263,6 +266,8 @@ const ROWS: Record<string, [string, string, string]> = {
   "co.noCard": ["Card payment is not connected here. You pay when you get the food.", "Оплата картой не подключена. Вы платите при получении.", "Քարտով վճարումը միացված չէ։ Վճարում եք ստանալիս։"],
   "co.tip": ["Tip", "Чаевые", "Թեյավճար"],
   "co.noTip": ["No tip", "Без чаевых", "Առանց թեյավճարի"],
+  "co.changed": ["The total has changed", "Сумма изменилась", "Գումարը փոխվել է"],
+  "co.changedSub": ["Look at the new total, then send the order again.", "Проверьте новую сумму и отправьте заказ ещё раз.", "Ստուգեք նոր գումարը և կրկին ուղարկեք պատվերը։"],
   "co.promo": ["Promo code (optional)", "Промокод (необязательно)", "Պրոմոկոդ (ըստ ցանկության)"],
   "co.vat": ["VAT 20%", "НДС 20%", "ԱԱՀ 20%"],
   "co.free": ["Free", "Бесплатно", "Անվճար"],

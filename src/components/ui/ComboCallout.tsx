@@ -13,6 +13,7 @@ export default function ComboCallout({ className }: { className?: string }) {
           <s className="text-base font-normal text-husk">{dram(COMBO.was)}</s>
           <span>{dram(COMBO.now)}</span>
         </div>
+        <p className="mt-3 leading-relaxed"><T k="combo.how" /></p>
       </div>
     </div>
   );

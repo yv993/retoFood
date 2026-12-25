@@ -25,7 +25,7 @@ export default function Newsletter() {
     }
     setError("");
     setPending(true);
-    const res = await subscribeNewsletter({ email, company });
+    const res = await subscribeNewsletter({ email, company }).catch(() => ({ ok: false as const, error: t("form.noAnswer") }));
     setPending(false);
     if (res.ok && res.delivered === false) {
       setEmail("");

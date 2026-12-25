@@ -1,6 +1,7 @@
 "use client";
 
 import { useToast } from "@/components/ui/ToastProvider";
+import { foodSum, happyHour, offersFor, type Offers } from "@/lib/offers";
 import { priceLine } from "@/lib/pricing";
 import { getMenuItemBySlug } from "@/lib/site";
 import {
@@ -108,7 +109,12 @@ export function lineTotal(l: CartLine): number {
 interface CartApi {
   lines: CartLine[];
   count: number;
+  /** menu prices, before offers */
   subtotal: number;
+  offers: Offers;
+  happyNow: boolean;
+  /** Follow the server's clock when this device's clock is wrong. */
+  syncClock: (serverNow: number) => void;
   addItem: (p: AddPayload) => void;
   removeItem: (id: string) => void;
   setQty: (id: string, qty: number) => void;
@@ -134,6 +140,16 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   const [lastAddedAt, setLastAddedAt] = useState(0);
   const skipFirstSave = useRef(true);
   const { clear: clearToasts } = useToast();
+  const [happyNow, setHappyNow] = useState(false);
+  const skew = useRef(0);
+
+  // The happy hour can begin or end while the order is open.
+  useEffect(() => {
+    const look = () => setHappyNow(happyHour(Date.now() + skew.current).on);
+    look();
+    const id = setInterval(look, 5000);
+    return () => clearInterval(id);
+  }, []);
 
   // Hydrate from localStorage once on mount (deferred → no SSR mismatch / no
   // synchronous setState in effect).
@@ -168,11 +184,16 @@ export default function CartProvider({ children }: { children: ReactNode }) {
 
   const api = useMemo<CartApi>(() => {
     const count = state.lines.reduce((s, l) => s + l.qty, 0);
-    const subtotal = state.lines.reduce((s, l) => s + lineTotal(l), 0);
     return {
       lines: state.lines,
       count,
-      subtotal,
+      subtotal: foodSum(state.lines),
+      offers: offersFor(state.lines, happyNow),
+      happyNow,
+      syncClock: (serverNow) => {
+        skew.current = serverNow - Date.now();
+        setHappyNow(happyHour(serverNow).on);
+      },
       addItem: (p) => {
         dispatch({ type: "ADD", payload: p });
         setLastAddedAt((n) => n + 1);
@@ -188,7 +209,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       closeCart: () => setOpen(false),
       lastAddedAt,
     };
-  }, [state.lines, open, lastAddedAt, clearToasts]);
+  }, [state.lines, happyNow, open, lastAddedAt, clearToasts]);
 
   return <CartContext.Provider value={api}>{children}</CartContext.Provider>;
 }

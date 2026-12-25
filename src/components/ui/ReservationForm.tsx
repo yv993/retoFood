@@ -71,7 +71,7 @@ export default function ReservationForm() {
     if (first) return document.getElementById(`r-${first}`)?.focus();
 
     setPending(true);
-    const res = await submitReservation({ name, phone, date, time, guests, notes: note, company });
+    const res = await submitReservation({ name, phone, date, time, guests, notes: note, company }).catch(() => ({ ok: false as const, error: t("form.noAnswer") }));
     setPending(false);
     if (res.ok) {
       toast(

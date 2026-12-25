@@ -8,10 +8,11 @@ import NumberTicker from "@/components/ui/NumberTicker";
 import OrderOnline from "@/components/ui/OrderOnline";
 import CartLine from "@/components/cart/CartLine";
 import CartUpsell from "@/components/cart/CartUpsell";
+import OfferRows from "@/components/cart/OfferRows";
 import EmptyTicket from "@/components/cart/EmptyTicket";
 
 export default function CartView() {
-  const { lines, subtotal, clear } = useCart();
+  const { lines, subtotal, offers, clear } = useCart();
   const { t } = useLang();
 
   if (lines.length === 0) return <div className="rounded bg-card"><EmptyTicket /></div>;
@@ -32,9 +33,10 @@ export default function CartView() {
       <aside className="ticket lg:sticky lg:top-[calc(var(--rail-h)+24px)]">
         <div className="ticket-torn px-7 pb-9 pt-8">
           <CartUpsell subtotal={subtotal} />
+          <div className="mt-3"><OfferRows offers={offers} /></div>
           <p className="mt-6 flex items-baseline justify-between border-t-2 border-dashed border-coal pt-4 font-ticket text-2xl font-bold">
             <span>{t("cart.subtotal")}</span>
-            <NumberTicker value={subtotal} format={(n) => dram(Math.round(n))} />
+            <NumberTicker value={subtotal - offers.happy - offers.combo} format={(n) => dram(Math.round(n))} />
           </p>
           <p className="mt-1 text-base text-bark">{t("cart.tax")}</p>
           <Link href="/checkout" className="btn-primary mt-5 flex min-h-14 items-center justify-center px-6 text-xl font-bold">

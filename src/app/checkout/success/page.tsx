@@ -37,7 +37,7 @@ export default async function CheckoutSuccessPage({ searchParams }: SP) {
               <ul className="mt-4 space-y-1.5 border-t-2 border-dashed border-seam pt-4">
                 {order.lines.map((l, i) => (
                   <li key={i} className="flex justify-between gap-4">
-                    <span>{l.qty} × {l.name}</span>
+                    <span>{l.price >= 0 ? `${l.qty} × ${l.name}` : l.name.startsWith("Happy hour") ? <T k="offer.happy" /> : l.name}</span>
                     <span className="whitespace-nowrap">{dram(l.price)}</span>
                   </li>
                 ))}

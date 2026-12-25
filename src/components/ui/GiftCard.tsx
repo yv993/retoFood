@@ -32,7 +32,7 @@ export default function GiftCard() {
     flyToCart(visualRef.current);
     fireConfetti();
     openCart();
-    const res = await requestGiftCard({ amount });
+    const res = await requestGiftCard({ amount }).catch(() => ({ ok: false as const, error: t("form.noAnswer") }));
     toast(
       res.ok
         ? {

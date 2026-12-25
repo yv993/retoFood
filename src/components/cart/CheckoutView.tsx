@@ -4,19 +4,20 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart, lineTotal } from "@/lib/cart";
 import { deliveryFeeFor, dram } from "@/lib/site";
+import { orderTotals } from "@/lib/offers";
 import { placeOrder, createCheckoutSession } from "@/lib/actions";
 import { useLang } from "@/components/providers/LangProvider";
 import Field from "@/components/ui/Field";
 import NumberTicker from "@/components/ui/NumberTicker";
 import OrderOnline from "@/components/ui/OrderOnline";
 import EmptyTicket from "@/components/cart/EmptyTicket";
+import OfferRows from "@/components/cart/OfferRows";
 import { useToast } from "@/components/ui/ToastProvider";
 import { Truck, Pin } from "@/components/ui/icons";
 
 type Fulfillment = "delivery" | "pickup";
 type PayMethod = "cash" | "restaurant" | "online";
 
-const VAT_RATE = 0.2;
 const TIP_PCTS = [0, 5, 10, 15];
 
 // ── Stripe is intentionally deferred (not available in Armenia yet) ──────────
@@ -26,7 +27,7 @@ const TIP_PCTS = [0, 5, 10, 15];
 const STRIPE_ENABLED = !!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 
 export default function CheckoutView() {
-  const { lines, subtotal, clear } = useCart();
+  const { lines, happyNow, syncClock, clear } = useCart();
   const { t } = useLang();
   const { toast } = useToast();
   const router = useRouter();
@@ -46,11 +47,10 @@ export default function CheckoutView() {
 
   // The server looks the prices up itself, so none are sent.
   const request = lines.map((l) => ({ slug: l.slug, qty: l.qty, addons: l.addons.map((a) => a.name) }));
-  const deliveryFee = deliveryFeeFor(subtotal, fulfillment);
+  const { food } = orderTotals(lines, { happyNow, fulfillment, tip: 0 });
+  const tip = Math.round((food * tipPct) / 100);
+  const { subtotal, offers, deliveryFee, tax, total } = orderTotals(lines, { happyNow, fulfillment, tip });
   const fee = deliveryFeeFor(subtotal, "delivery");
-  const tax = Math.round((subtotal + deliveryFee) * VAT_RATE);
-  const tip = Math.round((subtotal * tipPct) / 100);
-  const total = subtotal + deliveryFee + tax + tip;
 
   // Payment options depend on fulfillment; "online" only appears when Stripe is on.
   const payOptions: { id: PayMethod; label: string }[] = [
@@ -64,13 +64,24 @@ export default function CheckoutView() {
     setPayMethod((cur) => (cur === "online" ? "online" : next === "delivery" ? "cash" : "restaurant"));
   }
 
+  /** The offers changed between looking and sending: show the new total before anything is ordered. */
+  function totalChanged(serverNow: number) {
+    syncClock(serverNow);
+    toast({ title: t("co.changed"), desc: t("co.changedSub") });
+  }
+
   async function payOnline() {
     const res = await createCheckoutSession({
       lines: request,
       fulfillment,
       tip,
+      seenTotal: total,
       promo: promo.trim() || undefined,
-    });
+    }).catch((): Awaited<ReturnType<typeof createCheckoutSession>> => ({ error: t("form.noAnswer") }));
+    if (res.changedAt) {
+      totalChanged(res.changedAt);
+      return false;
+    }
     if (res.url) {
       window.location.assign(res.url); // → Stripe Checkout
       return true;
@@ -110,8 +121,9 @@ export default function CheckoutView() {
       address: address.trim() || undefined,
       notes: notes.trim() || undefined,
       tip,
+      seenTotal: total,
       promo: promo.trim() || undefined,
-    });
+    }).catch((): Awaited<ReturnType<typeof placeOrder>> => ({ ok: false, error: t("form.noAnswer") }));
 
     if (res.ok) {
       clear();
@@ -119,6 +131,7 @@ export default function CheckoutView() {
       return;
     }
     setPlacing(false);
+    if (res.changedAt) return totalChanged(res.changedAt);
     toast({ title: t("co.fail"), desc: res.error, tone: "error" });
   }
 
@@ -239,6 +252,7 @@ export default function CheckoutView() {
           </ul>
           <div className="mt-4 space-y-1 border-t-2 border-dashed border-seam pt-4">
             <p className={row}><span>{t("cart.subtotal")}</span><span>{dram(subtotal)}</span></p>
+            <OfferRows offers={offers} />
             <p className={row}><span>{t(`co.${fulfillment}`)}</span><span>{deliveryFee ? dram(deliveryFee) : t("co.free")}</span></p>
             <p className={row}><span>{t("co.vat")}</span><span>{dram(tax)}</span></p>
             {tip > 0 && <p className={row}><span>{t("co.tip")} {tipPct}%</span><span>{dram(tip)}</span></p>}

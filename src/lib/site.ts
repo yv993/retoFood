@@ -854,6 +854,8 @@ export const COMBO = {
   desc: "Any signature burger + fries + craft drink.",
   was: 8300,
   now: 6900,
+  /** the dishes that count as the fries */
+  fries: ["truffle-parmesan-fries", "loaded-truffle-fries"],
 };
 
 /** Spend this much (dram) for free delivery — used by the cart upsell hint. */
@@ -1046,11 +1048,12 @@ export const BUILDER: BuilderStep[] = [
 ];
 
 /* ============================================================
-   HAPPY HOUR — daily window (minutes from midnight, local time)
+   HAPPY HOUR — daily window (minutes from midnight, Yerevan time)
    ============================================================ */
 export const HAPPY_HOUR = {
   label: "Happy Hour",
   blurb: "20% off all burgers & milkshakes",
+  percent: 20,
   /** 0 = Sun … 6 = Sat */
   days: [1, 2, 3, 4, 5],
   start: 16 * 60, // 16:00

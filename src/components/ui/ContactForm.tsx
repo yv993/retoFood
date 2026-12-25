@@ -36,7 +36,7 @@ export default function ContactForm() {
     if (first) return document.getElementById(`ct-${first}`)?.focus();
 
     setPending(true);
-    const res = await submitContact(v);
+    const res = await submitContact(v).catch(() => ({ ok: false as const, error: t("form.noAnswer") }));
     setPending(false);
     if (res.ok) {
       toast(res.delivered === false ? { title: t("form.concept"), desc: t("form.conceptBody") } : { title: t("form.sent") });

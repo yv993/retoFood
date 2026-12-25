@@ -88,7 +88,7 @@ export default function CateringInquiryForm({
       },
       message,
       company,
-    });
+    }).catch(() => ({ ok: false as const, error: t("form.noAnswer") }));
     setPending(false);
 
     if (res.ok) {

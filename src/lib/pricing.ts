@@ -65,7 +65,7 @@ export function priceLine(req: LineRequest): PricedLine | null {
 }
 
 /** Prices a whole order, or null if any line is not something we sell. */
-export function priceOrder(lines: LineRequest[]): { lines: PricedLine[]; foodTotal: number } | null {
+export function priceOrder(lines: LineRequest[]): { lines: PricedLine[] } | null {
   if (!Array.isArray(lines) || lines.length === 0 || lines.length > 60) return null;
   const priced: PricedLine[] = [];
   for (const l of lines) {
@@ -73,5 +73,5 @@ export function priceOrder(lines: LineRequest[]): { lines: PricedLine[]; foodTot
     if (!p) return null;
     priced.push(p);
   }
-  return { lines: priced, foodTotal: priced.reduce((s, p) => s + p.unit * p.qty, 0) };
+  return { lines: priced };
 }

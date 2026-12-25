@@ -5,7 +5,8 @@ import Stripe from "stripe";
 import { sendEmail, esc, BUSINESS_EMAIL } from "@/lib/email";
 import { rateLimit } from "@/lib/ratelimit";
 import { isOpenAt } from "@/lib/hours";
-import { deliveryFeeFor } from "@/lib/site";
+import { COMBO, HAPPY_HOUR } from "@/lib/site";
+import { happyHour, orderTotals } from "@/lib/offers";
 import { priceOrder, type LineRequest } from "@/lib/pricing";
 import {
   createOrder,
@@ -352,11 +353,13 @@ export interface CheckoutInput {
   lines: LineRequest[];
   fulfillment: "delivery" | "pickup";
   tip?: number;
+  /** The total on the guest's screen. Never used as a price, only to notice that ours differs. */
+  seenTotal?: number;
   promo?: string;
 }
 
 const PROMOS: Record<string, number> = { BURGER10: 10, YEREVAN15: 15 };
-const VAT_RATE = 0.2;
+const CHANGED = "The total has changed. Please check it and send the order again.";
 const NOT_ON_MENU = "Something in your order is no longer on the menu. Please remove it and add it again.";
 
 /* ------------------------------------------------------------------ */
@@ -375,6 +378,7 @@ export interface PlaceOrderInput {
   address?: string;
   notes?: string;
   tip?: number;
+  seenTotal?: number;
   promo?: string;
   company?: string; // honeypot
 }
@@ -386,7 +390,7 @@ const PAYMENT_LABEL: Record<string, string> = {
 
 export async function placeOrder(
   input: PlaceOrderInput,
-): Promise<{ ok: true; ref: string } | { ok: false; error: string }> {
+): Promise<{ ok: true; ref: string } | { ok: false; error: string; changedAt?: number }> {
   if (input.company) return { ok: true, ref: "" }; // honeypot → pretend success
   if (!rateLimit(`order:${await clientIp()}`, 8)) {
     return { ok: false, error: "Too many attempts — please wait a moment." };
@@ -407,18 +411,23 @@ export async function placeOrder(
   // The browser only names dishes; every price comes from our own menu.
   const priced = priceOrder(input.lines);
   if (!priced) return { ok: false, error: NOT_ON_MENU };
-  const { foodTotal } = priced;
+  const now = Date.now();
+  const tip = Math.max(0, Math.min(100000, Number(input.tip) || 0));
+  const sum = orderTotals(priced.lines, { happyNow: happyHour(now).on, fulfillment: input.fulfillment, tip });
+  if (input.seenTotal !== undefined && input.seenTotal !== sum.total) {
+    return { ok: false, error: CHANGED, changedAt: now };
+  }
+  const { offers, deliveryFee, tax } = sum;
   const orderLines = priced.lines.map((l) => {
     const addonNames = l.addons.map((a) => a.name).join(", ");
     return { name: addonNames ? `${l.name} (${addonNames})` : l.name, qty: l.qty, price: l.unit * l.qty };
   });
+  if (offers.happy) orderLines.push({ name: `Happy hour −${HAPPY_HOUR.percent}%`, qty: 1, price: -offers.happy });
+  if (offers.combo) orderLines.push({ name: COMBO.title, qty: offers.combos, price: -offers.combo });
 
-  const deliveryFee = deliveryFeeFor(foodTotal, input.fulfillment);
-  const tax = Math.round((foodTotal + deliveryFee) * VAT_RATE);
-  const tip = Math.max(0, Math.min(100000, Number(input.tip) || 0));
   const pct = input.promo ? PROMOS[input.promo.trim().toUpperCase()] ?? 0 : 0;
-  const discount = pct > 0 ? Math.round((foodTotal * pct) / 100) : 0;
-  const total = Math.max(0, foodTotal + deliveryFee + tax + tip - discount);
+  const discount = pct > 0 ? Math.round((sum.food * pct) / 100) : 0;
+  const total = Math.max(0, sum.total - discount);
 
   const noteParts = [
     PAYMENT_LABEL[input.paymentMethod],
@@ -460,7 +469,7 @@ export async function placeOrder(
 
 export async function createCheckoutSession(
   input: CheckoutInput,
-): Promise<{ url?: string; error?: string }> {
+): Promise<{ url?: string; error?: string; changedAt?: number }> {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) return { error: "Online payment isn't configured yet." };
   if (!input.lines?.length) return { error: "Your cart is empty." };
@@ -478,7 +487,11 @@ export async function createCheckoutSession(
 
   const priced = priceOrder(input.lines);
   if (!priced) return { error: NOT_ON_MENU };
-  const { foodTotal } = priced;
+  const now = Date.now();
+  const tip = Math.max(0, Math.min(100000, Number(input.tip) || 0));
+  const sum = orderTotals(priced.lines, { happyNow: happyHour(now).on, fulfillment: input.fulfillment, tip });
+  if (input.seenTotal !== undefined && input.seenTotal !== sum.total) return { error: CHANGED, changedAt: now };
+  const { offers, deliveryFee, tax } = sum;
   const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = priced.lines.map((l) => {
     const description = l.addons.map((a) => a.name).join(", ");
     return {
@@ -491,21 +504,18 @@ export async function createCheckoutSession(
     };
   });
 
-  const deliveryFee = deliveryFeeFor(foodTotal, input.fulfillment);
   if (deliveryFee) {
     line_items.push({
       quantity: 1,
       price_data: { currency: "amd", unit_amount: minor(deliveryFee), product_data: { name: "Delivery" } },
     });
   }
-  const tax = Math.round((foodTotal + deliveryFee) * VAT_RATE);
   if (tax > 0) {
     line_items.push({
       quantity: 1,
       price_data: { currency: "amd", unit_amount: minor(tax), product_data: { name: "VAT (20%)" } },
     });
   }
-  const tip = Math.max(0, Math.min(100000, Number(input.tip) || 0));
   if (tip > 0) {
     line_items.push({
       quantity: 1,
@@ -515,11 +525,14 @@ export async function createCheckoutSession(
 
   const discounts: Stripe.Checkout.SessionCreateParams.Discount[] = [];
   const pct = input.promo ? PROMOS[input.promo.trim().toUpperCase()] ?? 0 : 0;
-  if (pct > 0) {
+  // Stripe takes one coupon per payment, so the offers and the promo code go in together.
+  const off = offers.happy + offers.combo + Math.round((sum.food * pct) / 100);
+  if (off > 0) {
     const coupon = await stripe.coupons.create({
-      percent_off: pct,
+      amount_off: minor(off),
+      currency: "amd",
       duration: "once",
-      name: `Promo ${input.promo!.toUpperCase()}`,
+      name: [offers.happy && "Happy hour", offers.combo && "Combo", pct && "Promo code"].filter(Boolean).join(" + "),
     });
     discounts.push({ coupon: coupon.id });
   }
