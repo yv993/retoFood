@@ -1,6 +1,8 @@
 "use client";
 
 import { useToast } from "@/components/ui/ToastProvider";
+import { priceLine } from "@/lib/pricing";
+import { getMenuItemBySlug } from "@/lib/site";
 import {
   createContext,
   useContext,
@@ -54,6 +56,16 @@ const STORAGE_KEY = "bh-cart";
 function lineId(slug: string, addons: CartAddon[]): string {
   const a = [...addons].map((x) => x.name).sort().join(",");
   return a ? `${slug}::${a}` : slug;
+}
+
+/** A cart saved days ago gets today's names, pictures and prices; dishes that left the menu drop out. */
+function refresh(saved: CartLine[]): CartLine[] {
+  return saved.flatMap((l) => {
+    const p = priceLine({ slug: l?.slug, qty: l?.qty, addons: l?.addons?.map((a) => a.name) });
+    if (!p) return [];
+    const img = getMenuItemBySlug(p.slug)?.item.img ?? l.img;
+    return [{ id: lineId(p.slug, p.addons), slug: p.slug, name: p.name, img, price: p.price, qty: p.qty, addons: p.addons }];
+  });
 }
 
 function reducer(state: State, action: Action): State {
@@ -132,7 +144,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const lines = JSON.parse(raw) as CartLine[];
-          if (Array.isArray(lines)) dispatch({ type: "HYDRATE", lines });
+          if (Array.isArray(lines)) dispatch({ type: "HYDRATE", lines: refresh(lines) });
         }
       } catch {
         /* ignore */

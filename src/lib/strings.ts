@@ -173,6 +173,12 @@ const ROWS: Record<string, [string, string, string]> = {
   "form.message": ["Message", "Сообщение", "Հաղորդագրություն"],
   "form.send": ["Send", "Отправить", "Ուղարկել"],
   "form.sent": ["Sent. Thank you!", "Отправлено. Спасибо!", "Ուղարկված է։ Շնորհակալություն"],
+  "form.concept": ["This is a concept site", "Это концепт", "Սա կոնցեպտ կայք է"],
+  "form.conceptBody": [
+    "The form works, but there is no restaurant behind it, so nobody receives this.",
+    "Форма работает, но ресторана за ней нет, поэтому сообщение никто не получит.",
+    "Ձևն աշխատում է, բայց դրա հետևում ռեստորան չկա, ուստի ոչ ոք սա չի ստանա։",
+  ],
   "form.fail": ["That did not send", "Не отправилось", "Չուղարկվեց"],
   "form.errEmail": ["Check the email address", "Проверьте адрес почты", "Ստուգեք էլ. հասցեն"],
   "form.errMessage": ["Write a few words", "Напишите пару слов", "Գրեք մի քանի խոսք"],

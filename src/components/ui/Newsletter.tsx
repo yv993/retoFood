@@ -27,7 +27,10 @@ export default function Newsletter() {
     setPending(true);
     const res = await subscribeNewsletter({ email, company });
     setPending(false);
-    if (res.ok) {
+    if (res.ok && res.delivered === false) {
+      setEmail("");
+      toast({ title: t("form.concept"), desc: t("form.conceptBody") });
+    } else if (res.ok) {
       setDone(true);
       setEmail("");
       toast({ title: "You're on the list", desc: "The next specials will come by email." });

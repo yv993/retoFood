@@ -9,7 +9,7 @@ the site builds and runs with no keys; features degrade gracefully:
 | --- | --- | --- |
 | `RESEND_API_KEY` | Email for reservation / catering / newsletter / gift-card / contact forms (via [Resend](https://resend.com)) | Forms validate + log server-side (dev no-op); no email sent |
 | `RESEND_FROM` | Verified sender address | Uses Resend's onboarding sender |
-| `CONTACT_EMAIL` | Inbox that receives form notifications | Defaults to `hello@burgerhouse.am` |
+| `CONTACT_EMAIL` | Inbox that receives form notifications | No default: without it nothing is emailed |
 | `STRIPE_SECRET_KEY` | Stripe Checkout session creation (server) | — |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Enables the **Pay** buttons on `/checkout` and the catering deposit | Pay buttons stay disabled with a clear message |
 | `STRIPE_WEBHOOK_SECRET` | Verifies `/api/stripe/webhook`; persists paid orders + emails receipts | Webhook acknowledges and no-ops (no order saved) |

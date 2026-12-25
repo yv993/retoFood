@@ -11,12 +11,26 @@
    from it, so you never have to touch the UI code. Menu prices live in the
    SIGNATURES and MENU arrays further down (also flagged).
    ========================================================================== */
+/** The address this copy of the site is really served from. A blank or broken value counts as missing. */
+function siteUrl(): string {
+  for (const raw of [process.env.NEXT_PUBLIC_SITE_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL]) {
+    const v = raw?.trim();
+    if (!v) continue;
+    try {
+      return new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`).origin;
+    } catch {
+      /* try the next one */
+    }
+  }
+  return "http://localhost:3000";
+}
+
 export const SITE = {
   name: "BurgerHouse", // TODO: REPLACE WITH REAL VALUE — legal/brand name
   tagline: "Smash burgers · Yerevan",
   description:
     "BurgerHouse — a concept burger restaurant in Yerevan. Smashed Angus, house brioche and craft sauces. Order from the pass or build your own.",
-  url: "https://burgerhouse.am", // TODO: REPLACE WITH REAL VALUE — production domain (also set NEXT_PUBLIC_SITE_URL)
+  url: siteUrl(),
   themeColor: "#0a2318",
   locale: { default: "en" as const },
   contact: {
@@ -25,22 +39,22 @@ export const SITE = {
     city: "Yerevan", // TODO: REPLACE WITH REAL VALUE
     postal: "0002", // TODO: REPLACE WITH REAL VALUE
     country: "Armenia", // TODO: REPLACE WITH REAL VALUE
-    phoneDisplay: "+374 10 00 00 00", // TODO: REPLACE WITH REAL VALUE — phone (display)
-    phoneHref: "+37410000000", // TODO: REPLACE WITH REAL VALUE — phone (tel: digits, no spaces)
-    email: "hello@burgerhouse.am", // TODO: REPLACE WITH REAL VALUE — public email (also set CONTACT_EMAIL)
-    whatsappHref: "https://wa.me/37410000000", // TODO: REPLACE WITH REAL VALUE — wa.me/<countrycode+number>
+    phoneDisplay: "+374 00 00 00 00", // TODO: REPLACE WITH REAL VALUE — phone (display)
+    phoneHref: "+37400000000", // TODO: REPLACE WITH REAL VALUE — phone (tel: digits, no spaces)
+    email: "hello@burgerhouse.example", // TODO: REPLACE WITH REAL VALUE — public email (also set CONTACT_EMAIL)
+    whatsappHref: "https://www.whatsapp.com/", // the service itself: a concept has no account. Real one: wa.me/<countrycode+number>
     whatsappDisplay: "WhatsApp",
-    telegramHref: "https://t.me/burgerhouse_am", // TODO: REPLACE WITH REAL VALUE — Telegram handle URL
-    telegramDisplay: "@burgerhouse_am", // TODO: REPLACE WITH REAL VALUE
+    telegramHref: "https://telegram.org/", // the service itself, see above
+    telegramDisplay: "Telegram", // TODO: REPLACE WITH REAL VALUE
     hoursDisplay: "Mon–Thu 11:00–23:00 · Fri–Sun 11:00–01:00", // TODO: REPLACE WITH REAL VALUE — see HOURS / HOURS_TABLE below
     geo: { lat: 40.186, lng: 44.512 }, // TODO: REPLACE WITH REAL VALUE — exact map coordinates
     mapEmbed:
       "https://www.openstreetmap.org/export/embed.html?bbox=44.505%2C40.182%2C44.520%2C40.190&layer=mapnik&marker=40.186%2C44.512", // TODO: REPLACE WITH REAL VALUE — embed for your exact location
     mapLink: "https://www.openstreetmap.org/?mlat=40.186&mlon=44.512#map=17/40.186/44.512", // TODO: REPLACE WITH REAL VALUE
     social: {
-      instagram: "https://instagram.com/burgerhouse.am", // TODO: REPLACE WITH REAL VALUE
-      facebook: "https://facebook.com/burgerhouse.am", // TODO: REPLACE WITH REAL VALUE
-      tiktok: "https://tiktok.com/@burgerhouse.am", // TODO: REPLACE WITH REAL VALUE
+      instagram: "https://www.instagram.com/", // TODO: REPLACE WITH REAL VALUE
+      facebook: "https://www.facebook.com/", // TODO: REPLACE WITH REAL VALUE
+      tiktok: "https://www.tiktok.com/", // TODO: REPLACE WITH REAL VALUE
     },
   },
 } as const;
@@ -657,7 +671,7 @@ export const MENU: MenuCategory[] = [
         price: 400,
         desc: "Our signature tangy-sweet burger sauce.",
         tags: ["Veg"],
-        img: "layers/sauce-house",
+        img: "dish/sauce-house",
         calories: 90,
         prepTime: "1 min",
         spice: 0,
@@ -670,7 +684,7 @@ export const MENU: MenuCategory[] = [
         price: 400,
         desc: "Smoked garlic aioli, rich and creamy.",
         tags: ["Veg"],
-        img: "layers/sauce-aioli",
+        img: "dish/sauce-aioli",
         calories: 100,
         prepTime: "1 min",
         spice: 0,
@@ -683,7 +697,7 @@ export const MENU: MenuCategory[] = [
         price: 400,
         desc: "Sweet, smoky bourbon barbecue sauce.",
         tags: ["Veg"],
-        img: "layers/sauce-bbq",
+        img: "dish/sauce-bbq",
         calories: 70,
         prepTime: "1 min",
         spice: 0,
@@ -696,7 +710,7 @@ export const MENU: MenuCategory[] = [
         price: 500,
         desc: "Garlic mayo lifted with black truffle.",
         tags: ["Veg"],
-        img: "layers/sauce-truffle",
+        img: "dish/sauce-truffle",
         calories: 110,
         prepTime: "1 min",
         spice: 0,
@@ -966,6 +980,9 @@ export interface BuilderStep {
   options: BuilderOption[];
 }
 
+/** Gift cards come in these amounts (dram). */
+export const GIFT_AMOUNTS = [5000, 10000, 20000, 50000];
+
 /** Base price covers bun + one patty + cheese + sauce; options add on top. */
 export const BUILDER_BASE_PRICE = 3200;
 
@@ -1079,8 +1096,8 @@ export const CATERING = {
   minLeadDays: 5,
   /** Refundable deposit to lock a date (overridable via CATERING_DEPOSIT_AMD). */
   defaultDepositAmd: 50000,
-  /** Placeholder catering menu PDF served from /public. */
-  menuPdf: "/catering-menu.pdf", // TODO: REPLACE WITH REAL VALUE — replace public/catering-menu.pdf with the real menu
+  /** Printed from the packages below; print it again when they change. */
+  menuPdf: "/catering-menu.pdf",
 
   // TODO: REPLACE WITH REAL VALUE — confirm per-guest catering prices (dram) + add-on prices below.
   packages: [

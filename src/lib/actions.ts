@@ -6,6 +6,7 @@ import { sendEmail, esc, BUSINESS_EMAIL } from "@/lib/email";
 import { rateLimit } from "@/lib/ratelimit";
 import { isOpenAt } from "@/lib/hours";
 import { deliveryFeeFor } from "@/lib/site";
+import { priceOrder, type LineRequest } from "@/lib/pricing";
 import {
   createOrder,
   createReservation,
@@ -15,7 +16,8 @@ import {
 } from "@/lib/db";
 import { sendOrderReceipt } from "@/lib/notify";
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+/** `delivered: false` means nobody was told: the form must not say "sent". */
+export type ActionResult = { ok: true; delivered?: boolean } | { ok: false; error: string };
 
 const phoneOk = (s: string) => /^[0-9 +()-]{6,18}$/.test(s.trim());
 const emailOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
@@ -87,7 +89,7 @@ export async function submitReservation(input: ReservationInput): Promise<Action
       <p><b>Party size:</b> ${guests}</p>
       ${input.notes ? `<p><b>Notes:</b> ${esc(input.notes)}</p>` : ""}`,
   });
-  return res.ok ? { ok: true } : { ok: false, error: res.error! };
+  return res.ok ? { ok: true, delivered: res.delivered } : { ok: false, error: res.error! };
 }
 
 /* ------------------------------------------------------------------ */
@@ -192,7 +194,7 @@ export async function submitCatering(input: CateringInput): Promise<ActionResult
       ${dietary?.allergyNotes ? `<p><b>Allergies:</b> ${esc(dietary.allergyNotes)}</p>` : ""}
       ${input.message ? `<p><b>Message:</b> ${esc(input.message)}</p>` : ""}`,
   });
-  return res.ok ? { ok: true } : { ok: false, error: res.error! };
+  return res.ok ? { ok: true, delivered: res.delivered } : { ok: false, error: res.error! };
 }
 
 /* ------------------------------------------------------------------ */
@@ -275,7 +277,7 @@ export async function subscribeNewsletter(input: {
     subject: `New VIP-list signup`,
     html: `<p>New newsletter signup: <b>${esc(input.email)}</b></p>`,
   });
-  return res.ok ? { ok: true } : { ok: false, error: res.error! };
+  return res.ok ? { ok: true, delivered: res.delivered } : { ok: false, error: res.error! };
 }
 
 /* ------------------------------------------------------------------ */
@@ -308,7 +310,7 @@ export async function submitContact(input: {
       ${input.phone ? `<p><b>Phone:</b> ${esc(input.phone)}</p>` : ""}
       <p><b>Message:</b><br/>${esc(message).replace(/\n/g, "<br/>")}</p>`,
   });
-  return res.ok ? { ok: true } : { ok: false, error: res.error! };
+  return res.ok ? { ok: true, delivered: res.delivered } : { ok: false, error: res.error! };
 }
 
 /* ------------------------------------------------------------------ */
@@ -340,20 +342,14 @@ export async function requestGiftCard(input: {
       ${input.email ? `<p><b>Buyer email:</b> ${esc(input.email)}</p>` : ""}
       ${input.message ? `<p><b>Message:</b> ${esc(input.message)}</p>` : ""}`,
   });
-  return res.ok ? { ok: true } : { ok: false, error: res.error! };
+  return res.ok ? { ok: true, delivered: res.delivered } : { ok: false, error: res.error! };
 }
 
 /* ------------------------------------------------------------------ */
 /* Stripe Checkout                                                     */
 /* ------------------------------------------------------------------ */
-export interface CheckoutLineInput {
-  name: string;
-  price: number; // base unit price in dram
-  qty: number;
-  addons?: { name: string; price: number }[];
-}
 export interface CheckoutInput {
-  lines: CheckoutLineInput[];
+  lines: LineRequest[];
   fulfillment: "delivery" | "pickup";
   tip?: number;
   promo?: string;
@@ -361,6 +357,7 @@ export interface CheckoutInput {
 
 const PROMOS: Record<string, number> = { BURGER10: 10, YEREVAN15: 15 };
 const VAT_RATE = 0.2;
+const NOT_ON_MENU = "Something in your order is no longer on the menu. Please remove it and add it again.";
 
 /* ------------------------------------------------------------------ */
 /* Place order WITHOUT a payment provider (cash / pay at restaurant).  */
@@ -369,7 +366,7 @@ const VAT_RATE = 0.2;
 /* and returns the reference for the success page.                      */
 /* ------------------------------------------------------------------ */
 export interface PlaceOrderInput {
-  lines: CheckoutLineInput[];
+  lines: LineRequest[];
   fulfillment: "delivery" | "pickup";
   paymentMethod: "cash" | "restaurant";
   name: string;
@@ -407,15 +404,13 @@ export async function placeOrder(
     return { ok: false, error: "Choose how you'll pay." };
   }
 
-  // Totals are computed server-side — never trust the client.
-  let foodTotal = 0;
-  const orderLines = input.lines.map((l) => {
-    const addonSum = (l.addons ?? []).reduce((s, a) => s + a.price, 0);
-    const qty = Math.max(1, Math.min(99, Number(l.qty) || 1));
-    const lineSum = (l.price + addonSum) * qty;
-    foodTotal += lineSum;
-    const addonNames = (l.addons ?? []).map((a) => a.name).join(", ");
-    return { name: addonNames ? `${l.name} (${addonNames})` : l.name, qty, price: lineSum };
+  // The browser only names dishes; every price comes from our own menu.
+  const priced = priceOrder(input.lines);
+  if (!priced) return { ok: false, error: NOT_ON_MENU };
+  const { foodTotal } = priced;
+  const orderLines = priced.lines.map((l) => {
+    const addonNames = l.addons.map((a) => a.name).join(", ");
+    return { name: addonNames ? `${l.name} (${addonNames})` : l.name, qty: l.qty, price: l.unit * l.qty };
   });
 
   const deliveryFee = deliveryFeeFor(foodTotal, input.fulfillment);
@@ -481,17 +476,16 @@ export async function createCheckoutSession(
   // AMD has 2-decimal subunits in Stripe → multiply dram by 100.
   const minor = (n: number) => Math.round(n * 100);
 
-  let foodTotal = 0;
-  const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = input.lines.map((l) => {
-    const addonSum = (l.addons ?? []).reduce((s, a) => s + a.price, 0);
-    const unit = l.price + addonSum;
-    foodTotal += unit * l.qty;
-    const description = (l.addons ?? []).map((a) => a.name).join(", ");
+  const priced = priceOrder(input.lines);
+  if (!priced) return { error: NOT_ON_MENU };
+  const { foodTotal } = priced;
+  const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = priced.lines.map((l) => {
+    const description = l.addons.map((a) => a.name).join(", ");
     return {
-      quantity: Math.max(1, Math.min(99, l.qty)),
+      quantity: l.qty,
       price_data: {
         currency: "amd",
-        unit_amount: minor(unit),
+        unit_amount: minor(l.unit),
         product_data: { name: l.name, ...(description ? { description } : {}) },
       },
     };

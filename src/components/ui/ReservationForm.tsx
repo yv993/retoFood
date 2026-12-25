@@ -74,7 +74,12 @@ export default function ReservationForm() {
     const res = await submitReservation({ name, phone, date, time, guests, notes: note, company });
     setPending(false);
     if (res.ok) {
-      toast({ title: t("res.ok"), desc: `${t("res.ticket", { n: guests })}, ${time}` });
+      toast(
+        res.delivered === false ? { title: t("form.concept"), desc: t("form.conceptBody") } : {
+          title: t("res.ok"),
+          desc: `${t("res.ticket", { n: guests })}, ${time}`,
+        },
+      );
       setName("");
       setPhone("");
       setDate("");

@@ -14,13 +14,13 @@ All are optional; features degrade gracefully when absent.
 | Variable | Required for | Notes |
 | --- | --- | --- |
 | `RESEND_API_KEY` | Sending email | From [resend.com](https://resend.com). Without it, forms validate + log only. |
-| `RESEND_FROM` | Sender identity | e.g. `BurgerHouse <orders@burgerhouse.am>` — must be a Resend-verified domain. |
-| `CONTACT_EMAIL` | Form notifications inbox | Defaults to `hello@burgerhouse.am`. |
+| `RESEND_FROM` | Sender identity | e.g. `BurgerHouse <orders@your-domain.example>` — must be a Resend-verified domain. |
+| `CONTACT_EMAIL` | Form notifications inbox | No default: without it nothing is emailed. |
 | `STRIPE_SECRET_KEY` | Checkout + deposit (server) | Use **test** keys first, then live. |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Enables Pay buttons (client) | Both Stripe keys must be present for payment UI. |
 | `STRIPE_WEBHOOK_SECRET` | Persisting paid orders + receipts | From the Stripe webhook you create in step 3. |
 | `CATERING_DEPOSIT_AMD` | Catering deposit amount | Integer dram; defaults to `50000`. |
-| `NEXT_PUBLIC_SITE_URL` | Stripe redirect URLs, canonical metadata | e.g. `https://burgerhouse.am`. |
+| `NEXT_PUBLIC_SITE_URL` | Stripe redirect URLs, canonical metadata | e.g. `https://your-domain.example`. |
 | `DATABASE_URL` | Durable database (Prisma/Postgres) | Omit to use the built-in file/in-memory store. |
 | `ADMIN_PASSWORD` | `/admin` access | **Required in production** — admin is blocked if unset in prod. |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Analytics (consent-gated) | Your Plausible site domain. |
@@ -111,9 +111,9 @@ production. Exact steps:
 1. Push the repo to GitHub/GitLab and **Import** it in Vercel (framework auto-detected as Next.js).
 2. Add the environment variables from step 1.
 3. Build command `next build`, output handled automatically. Deploy.
-4. **Custom domain (`burgerhouse.am`):** Vercel → Project → Settings → Domains → add the domain,
+4. **Custom domain (`your-domain.example`):** Vercel → Project → Settings → Domains → add the domain,
    then create the DNS records Vercel shows (apex `A`/`ALIAS` + `www` `CNAME`) at your registrar.
-   Set `NEXT_PUBLIC_SITE_URL=https://burgerhouse.am` and redeploy.
+   Set `NEXT_PUBLIC_SITE_URL=https://your-domain.example` and redeploy.
 
 ---
 

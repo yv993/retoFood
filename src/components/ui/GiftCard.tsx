@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { dram } from "@/lib/site";
+import { GIFT_AMOUNTS, dram } from "@/lib/site";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/components/ui/ToastProvider";
 import { fireConfetti } from "@/lib/confetti";
@@ -9,7 +9,6 @@ import { flyToCart } from "@/lib/flyToCart";
 import { requestGiftCard } from "@/lib/actions";
 import { useLang } from "@/components/providers/LangProvider";
 
-const AMOUNTS = [5000, 10000, 20000, 50000];
 const GIFT_IMG = "1568901346375-23c9450c58cd";
 
 export default function GiftCard() {
@@ -61,7 +60,7 @@ export default function GiftCard() {
 
       <div>
         <div className="grid grid-cols-2 gap-3">
-          {AMOUNTS.map((a) => (
+          {GIFT_AMOUNTS.map((a) => (
             <button key={a} type="button" onClick={() => setAmount(a)} aria-pressed={amount === a} className="pick min-h-20 font-ticket text-xl font-bold sm:text-2xl">
               {dram(a)}
             </button>

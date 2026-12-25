@@ -61,6 +61,8 @@ export const metadata: Metadata = {
     "Angus beef",
   ],
   alternates: { canonical: "/" },
+  // A made-up restaurant should not turn up in search beside real ones. Remove for a real client.
+  robots: { index: false, follow: true },
   manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",

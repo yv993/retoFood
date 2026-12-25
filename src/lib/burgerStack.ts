@@ -24,12 +24,20 @@ const SIZE: Record<string, [number, number]> = {
   "top-rings": [1060, 353],
 };
 const size = (f: string): [number, number] =>
-  SIZE[f] ?? (f.startsWith("cheese") ? [1130, 349] : [960, 185]);
+  SIZE[f] ?? [1130, 349]; // the cheeses share one shape
+/** Width, height, and how far the longest run hangs below the sauce's edge. */
+const SAUCE: Record<string, [number, number, number]> = {
+  house: [960, 421, 143],
+  aioli: [936, 396, 108],
+  bbq: [923, 398, 133],
+  truffle: [959, 411, 121],
+  harissa: [933, 378, 97],
+};
 
 /** Flat things go low, tall things go on top. */
 const TOPPING_ORDER = ["avocado", "mushroom", "onion", "jalapeno", "bacon", "egg", "rings"];
 /** How far the next layer sits above this topping. */
-const RISE: Record<string, number> = { avocado: 48, mushroom: 60, onion: 46, jalapeno: 46, bacon: 62, egg: 90, rings: 250 };
+const RISE: Record<string, number> = { avocado: 48, mushroom: 60, onion: 46, jalapeno: 46, bacon: 62, egg: 90, rings: 205 };
 
 export interface Layer {
   id: string;
@@ -73,8 +81,9 @@ export function burgerStack(c: Choice): { layers: Layer[]; fit: number } {
     put(id, `top-${id}`, y);
     y += RISE[id];
   }
-  put("sauce", `sauce-${c.sauce}`, y);
-  y += 90;
+  const [w, , drop] = SAUCE[c.sauce];
+  layers.push({ id: "sauce", file: `sauce-${c.sauce}`, w, bottom: y - drop });
+  y += 72;
   const bun = `bun-${c.bun}`;
   put("bun", bun, y);
 

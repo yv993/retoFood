@@ -111,6 +111,12 @@ html,
 body {
   background: var(--color-paper);
 }
+/* Phones have a bar fixed to the bottom: a focused button must stop above it. */
+@media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: 7rem;
+  }
+}
 body {
   color: var(--color-coal);
   font-family: var(--font-sans), system-ui, sans-serif;
@@ -461,18 +467,14 @@ html[lang="hy"] .hero-title {
 }
 
 /* Page transition (template.tsx) */
+/* Fade only. A transform here would unpin every fixed bar inside the page. */
 @keyframes pageIn {
   from {
     opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 .page-in {
-  animation: pageIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Mobile nav menu (grid-rows height animation, no JS measuring) */

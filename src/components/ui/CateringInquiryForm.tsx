@@ -92,10 +92,8 @@ export default function CateringInquiryForm({
     setPending(false);
 
     if (res.ok) {
-      toast({
-        title: t("form.sent"),
-      });
-      fireConfetti();
+      toast(res.delivered === false ? { title: t("form.concept"), desc: t("form.conceptBody") } : { title: t("form.sent") });
+      if (res.delivered !== false) fireConfetti();
       setName("");
       setEmail("");
       setPhone("");

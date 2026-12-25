@@ -5,8 +5,8 @@ interface SendArgs {
   replyTo?: string;
 }
 
-/** Business inbox that receives form notifications. */
-export const BUSINESS_EMAIL = process.env.CONTACT_EMAIL ?? "hello@burgerhouse.am";
+/** Business inbox that receives form notifications. Never guessed: without it nothing is sent. */
+export const BUSINESS_EMAIL = process.env.CONTACT_EMAIL?.trim() || undefined;
 
 /**
  * Pluggable email sender. Uses Resend if RESEND_API_KEY is set; otherwise it's a
@@ -17,15 +17,13 @@ export async function sendEmail({
   subject,
   html,
   replyTo,
-}: SendArgs): Promise<{ ok: boolean; error?: string }> {
+}: SendArgs): Promise<{ ok: boolean; delivered?: boolean; error?: string }> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM ?? "BurgerHouse <onboarding@resend.dev>";
 
-  if (!key) {
-    console.info(
-      `[email:dev-noop] RESEND_API_KEY not set — would send "${subject}" → ${to}`,
-    );
-    return { ok: true };
+  if (!key || !to) {
+    console.info(`[email:off] ${key ? "CONTACT_EMAIL" : "RESEND_API_KEY"} not set, "${subject}" was not sent`);
+    return { ok: true, delivered: false };
   }
 
   try {
@@ -48,7 +46,7 @@ export async function sendEmail({
       console.error("[email] Resend error", res.status, body);
       return { ok: false, error: "We couldn't send that just now. Please try again." };
     }
-    return { ok: true };
+    return { ok: true, delivered: true };
   } catch (err) {
     console.error("[email] send failed", err);
     return { ok: false, error: "We couldn't send that just now. Please try again." };

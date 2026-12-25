@@ -70,7 +70,7 @@ export default async function ItemPage({ params }: Params) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img data-dish src={unsplash(item.img)} alt={item.name} fetchPriority="high" className="w-full" />
                 )}
-                <span className="steam" aria-hidden><i /><i /><i /></span>
+                {!item.img.startsWith("dish/sauce") && <span className="steam" aria-hidden><i /><i /><i /></span>}
               </div>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}

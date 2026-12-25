@@ -150,7 +150,12 @@ function Course({ course, full }: { course: MenuCategory; full: boolean }) {
           {items.map((i) => (
             <li key={i.slug} data-card className="flex flex-col rounded bg-card p-4">
               <Link href={`/menu/${i.slug}`} tabIndex={-1} aria-hidden className="flex h-28 items-end justify-center sm:h-40">
-                <OpenBurger img={i.img} className="h-full w-full max-w-[230px]" />
+                {i.img.startsWith("dish/") ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={unsplash(i.img)} alt="" loading="lazy" className="w-full max-w-[290px]" />
+                ) : (
+                  <OpenBurger img={i.img} className="h-full w-full max-w-[230px]" />
+                )}
               </Link>
               <div className="mt-3 flex flex-1 items-end justify-between gap-2">
                 <div>

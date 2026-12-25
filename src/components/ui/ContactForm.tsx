@@ -39,7 +39,7 @@ export default function ContactForm() {
     const res = await submitContact(v);
     setPending(false);
     if (res.ok) {
-      toast({ title: t("form.sent") });
+      toast(res.delivered === false ? { title: t("form.concept"), desc: t("form.conceptBody") } : { title: t("form.sent") });
       setV(EMPTY);
     } else {
       toast({ title: t("form.fail"), desc: res.error, tone: "error" });

@@ -44,6 +44,8 @@ export default function CheckoutView() {
 
   if (lines.length === 0) return <div className="rounded bg-card"><EmptyTicket /></div>;
 
+  // The server looks the prices up itself, so none are sent.
+  const request = lines.map((l) => ({ slug: l.slug, qty: l.qty, addons: l.addons.map((a) => a.name) }));
   const deliveryFee = deliveryFeeFor(subtotal, fulfillment);
   const fee = deliveryFeeFor(subtotal, "delivery");
   const tax = Math.round((subtotal + deliveryFee) * VAT_RATE);
@@ -64,7 +66,7 @@ export default function CheckoutView() {
 
   async function payOnline() {
     const res = await createCheckoutSession({
-      lines: lines.map((l) => ({ name: l.name, price: l.price, qty: l.qty, addons: l.addons })),
+      lines: request,
       fulfillment,
       tip,
       promo: promo.trim() || undefined,
@@ -99,7 +101,7 @@ export default function CheckoutView() {
     }
 
     const res = await placeOrder({
-      lines: lines.map((l) => ({ name: l.name, price: l.price, qty: l.qty, addons: l.addons })),
+      lines: request,
       fulfillment,
       paymentMethod: payMethod,
       name,

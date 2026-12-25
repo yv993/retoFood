@@ -24,7 +24,7 @@ is not required but is kept here. The number is the photo id in the Unsplash add
 
 The black bean patty, the noir bun and the other cheeses are recoloured from the
 photos above. The sauces, the tiled wall, the steel shelf and the paper are our
-own 3D and drawn work.
+own 3D and drawn work. The five sauces and their steel cups are Blender renders.
 
 ## Whole photos
 

@@ -16,7 +16,7 @@ const SHORT: Record<string, string> = {
   bacon: "Bacon", avocado: "Avocado", onion: "Onion", jalapeno: "Jalapeño", mushroom: "Mushroom", rings: "Rings", egg: "Egg",
   house: "House", aioli: "Aioli", bbq: "BBQ", truffle: "Truffle", harissa: "Harissa",
 };
-const FILE: Record<string, string> = { bun: "bun", patty: "patty", cheese: "cheese", toppings: "top", sauce: "sauce" };
+const FILE: Record<string, string> = { bun: "bun", patty: "patty", cheese: "cheese", toppings: "top", sauce: "cup" };
 
 type Phase = "still" | "wait" | "go" | "done";
 
