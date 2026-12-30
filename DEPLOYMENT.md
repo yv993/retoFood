@@ -63,7 +63,7 @@ production. Exact steps:
    # CI / production release — applies committed migrations, no prompts
    npx prisma migrate deploy
    ```
-   On Vercel, set the **Build Command** to `prisma migrate deploy && next build` (or run
+   On Vercel, set the **Build Command** to `prisma migrate deploy && npm run build` (or run
    `prisma migrate deploy` as a release step), and commit the generated `prisma/migrations/`.
 5. **Deploy.** `db.ts` detects `DATABASE_URL`, loads Prisma, and every order / reservation /
    catering inquiry / newsletter signup / gift card now reads & writes Postgres. No call sites
@@ -110,7 +110,7 @@ production. Exact steps:
 
 1. Push the repo to GitHub/GitLab and **Import** it in Vercel (framework auto-detected as Next.js).
 2. Add the environment variables from step 1.
-3. Build command `next build`, output handled automatically. Deploy.
+3. Build command `npm run build` (it makes the picture sizes first), output handled automatically. Deploy.
 4. **Custom domain (`your-domain.example`):** Vercel → Project → Settings → Domains → add the domain,
    then create the DNS records Vercel shows (apex `A`/`ALIAS` + `www` `CNAME`) at your registrar.
    Set `NEXT_PUBLIC_SITE_URL=https://your-domain.example` and redeploy.

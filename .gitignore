@@ -44,3 +44,6 @@ next-env.d.ts
 /.data
 # prisma local sqlite db
 /prisma/dev.db
+
+# made by scripts/pictures.mjs before every build
+/public/pics

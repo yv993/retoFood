@@ -18,8 +18,8 @@ function log(ok, msg) {
 }
 
 if (!process.env.SMOKE_NO_BUILD) {
-  console.log("→ Building (next build)…");
-  const b = spawnSync(npx, ["next", "build"], { stdio: "inherit", shell: isWin });
+  console.log("→ Building (npm run build)…");
+  const b = spawnSync(isWin ? "npm.cmd" : "npm", ["run", "build"], { stdio: "inherit", shell: isWin });
   if (b.status !== 0) {
     console.error("✗ Build failed");
     process.exit(1);
