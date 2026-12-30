@@ -992,6 +992,16 @@ html[lang="hy"] .visit-title { font-size: clamp(3.4rem, 7.6vw, 9rem); line-heigh
   .film-beef { opacity: 1; transform: none; }
   .film-text-2 { opacity: 1; }
 }
+/* no scripts: nothing plays the film, so it rests on the same picture */
+html:not(.js) .film { height: auto; }
+html:not(.js) .film-stage { position: relative; height: 100svh; }
+html:not(.js) .film-shot,
+html:not(.js) .film-text { opacity: 0; }
+html:not(.js) .film-beef { opacity: 1; transform: none; }
+html:not(.js) .film-text-2 { opacity: 1; }
+.map-open { display: none; }
+html:not(.js) .map-open { display: flex; }
+html:not(.js) .map-wait { display: none; }
 
 /* Four dishes a row on wide screens: the outer two line up with the page margin. */
 @media (min-width: 1280px) {

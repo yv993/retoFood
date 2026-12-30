@@ -43,7 +43,11 @@ export default function MapEmbed({ className }: { className?: string }) {
         />
       ) : (
         <div className="grid h-80 w-full place-items-center text-base text-husk">
-          Loading map…
+          <span className="map-wait">Loading map…</span>
+          {/* without scripts the map never comes: globals.css shows this instead */}
+          <a href={SITE.contact.mapLink} className="map-open min-h-11 items-center px-4 text-lg font-bold text-coal underline underline-offset-4">
+            Open the map
+          </a>
         </div>
       )}
     </div>

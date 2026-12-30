@@ -7,6 +7,7 @@ import {
 import "./globals.css";
 
 import { SITE, HOURS_TABLE } from "@/lib/site";
+import ScriptsOn from "@/components/providers/ScriptsOn";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Navbar from "@/components/chrome/Navbar";
 import Footer from "@/components/chrome/Footer";
@@ -127,20 +128,23 @@ function JsonLd() {
   );
 }
 
+const JS_FLAG = "(function(d){function off(){d.hasAttribute('data-on')||d.classList.remove('js')}d.classList.add('js');addEventListener('error',function(e){var t=e.target;/\\/_next\\//.test((t&&t.tagName==='SCRIPT'?t.src:e.filename)||'')&&off()},true);addEventListener('load',function(){setTimeout(off,3000)})})(document.documentElement);";
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${cond.variable} ${body.variable} ${mono.variable}`}>
+    // suppressHydrationWarning: the script in <head> adds .js before React starts
+    <html lang="en" className={`${cond.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        {/* No-JS safety net: scroll-reveal elements start hidden and are shown by the
-            IntersectionObserver. If scripts never run, reveal them so nothing is stranded. */}
-        <noscript>
-          {/* eslint-disable-next-line react/no-danger */}
-          <style dangerouslySetInnerHTML={{ __html: ".reveal,.fade-up{opacity:1!important;transform:none!important}.film{height:auto!important}.film-stage{position:static!important;height:auto!important}.film-shot{position:relative!important;min-height:70vh;opacity:1!important}" }} />
-        </noscript>
+        {/* Adds .js before first paint. globals.css shows the grill film at rest without it.
+            Taken off again when one of our script files fails, or when React has not started
+            3 s after the page loaded (this line waits for the stylesheet, so a file can fail
+            before the listener is there). ScriptsOn ends the watch. */}
+        <script dangerouslySetInnerHTML={{ __html: JS_FLAG }} />
       </head>
       <body className="bg-paper font-sans text-coal antialiased">
+        <ScriptsOn />
         <LangProvider>
           <a
             href="#main"
